@@ -1,5 +1,4 @@
 using System.Security.Cryptography;
-using System.Text;
 using System.Xml.Linq;
 
 namespace CpeuiBuild;
@@ -38,25 +37,6 @@ internal static class Checks
         }
 
         context.StepDone($"{euiFiles.Count + infoAddictFiles.Count} files checked, {checkedLua} Lua files compiled.");
-    }
-
-    public static string Fingerprint(BuildContext context)
-    {
-        var entries = FilesUnder(context.EuiDlcRoot)
-            .Concat(FilesUnder(context.InfoAddictDlcRoot))
-            .Select(file => (Path: Path.GetRelativePath(context.OutRoot, file).Replace('\\', '/'), Hash: TextFile.Sha256(file)))
-            .Where(entry => entry.Path != "UI_bc1/CPEUI/CPEUI_BuildInfo.lua")
-            .OrderBy(entry => entry.Path, StringComparer.Ordinal)
-            .ToList();
-
-        var builder = new StringBuilder();
-        foreach (var entry in entries)
-        {
-            builder.Append(entry.Path).Append('\n').Append(entry.Hash).Append('\n');
-        }
-
-        var hash = SHA256.HashData(Encoding.UTF8.GetBytes(builder.ToString()));
-        return Convert.ToHexString(hash)[..8].ToLowerInvariant();
     }
 
     public static List<string> FilesUnder(string root)
@@ -198,7 +178,6 @@ internal static class Checks
         var markers = new[]
         {
             new Marker("CPEUI/DiploCorner.lua", "Exe.TryScheduleResync", "Force Resync scheduler call"),
-            new Marker("CPEUI/DiploCorner.lua", "[CP-EUI]", "build stamp"),
             new Marker("CPEUI/DiploCorner.lua", "Exe.CanScheduleResync", "Force Resync availability check"),
             new Marker("NotificationPanel/DiploCorner.xml", "ForceResyncButton", "Force Resync button control"),
             new Marker("TopPanel/TopPanel.lua", "CPEUI_HappinessText", "CP-only happiness display"),

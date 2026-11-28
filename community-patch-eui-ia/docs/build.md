@@ -31,7 +31,7 @@ From the repository root:
 ```bat
 community-patch-eui-ia\build.cmd                    :: build both DLC folders into community-patch-eui-ia\dist
 community-patch-eui-ia\build.cmd -Zip               :: also write the release zip
-community-patch-eui-ia\build.cmd -Version 0.2.0     :: stamp a different version (default: eui\version.txt)
+community-patch-eui-ia\build.cmd -Version 0.2.0     :: set a different version (default: eui\version.txt)
 community-patch-eui-ia\build.cmd -GameDir "D:\SteamLibrary\steamapps\common\Sid Meier's Civilization V"
 community-patch-eui-ia\build.cmd -SkipLuaCheck      :: machines without the game
 community-patch-eui-ia\build.cmd -Clean             :: start from an empty dist folder
@@ -67,19 +67,14 @@ write the zip if it would contain a script, an executable or a DLL.
 4. Applies the five unified diffs from `eui\patches` to the upstream files named in
    `eui\patches.json`. There is no fuzz: if the surrounding lines changed, the build names the line
    it could not match.
-5. Copies `eui\files` into the package: the project package file, the highlight styles, the fallback
-   text and the generated build stamp.
+5. Copies `eui\files` into the package: the project package file, the highlight styles and the
+   fallback text.
 6. Copies `infoaddict\Mods` and the InfoAddict package file into `dist\InfoAddict`.
 7. Checks the result: every package directory exists and has files, every text file listed in a
    package exists, authored XML parses, no empty files, every Lua file compiles with the game's Lua
    5.1, the InfoAddict modinfo md5 list matches, the expected markers are present and the removed
    settler vision code is absent.
-8. Computes the fingerprint over both folders, writes `CPEUI/CPEUI_BuildInfo.lua` and
-   `SHA256SUMS.txt`, and optionally writes the zip.
-
-The fingerprint is the first eight hex characters of the SHA-256 over the sorted list of file paths
-and file hashes. It is shown in game and in `Lua.log` as part of the build stamp. A machine with a
-different fingerprint runs different files.
+8. Writes `SHA256SUMS.txt` and optionally writes the zip.
 
 ## The merge model
 
@@ -153,8 +148,7 @@ folder: those files always come from upstream. To change one, either add an entr
 
 ## Publishing a release
 
-1. `community-patch-eui-ia\build.cmd -Zip` and confirm `BUILD PASSED`, a sane file count, and the
-   printed fingerprint.
+1. `community-patch-eui-ia\build.cmd -Zip` and confirm `BUILD PASSED` and a sane file count.
 2. Run the checks in [testing notes](testing.md), at least the single player pass and one two-player
    resync.
 3. Create a GitHub release named after `eui\version.txt`, attach

@@ -174,6 +174,8 @@ internal static class CaptureStep
 
         foreach (var (relative, builtPath) in built)
         {
+            // Older builds wrote this generated file. Ignore it so a captured folder built before
+            // it was removed does not fail the comparison.
             if (relative == "CPEUI/CPEUI_BuildInfo.lua")
             {
                 continue;
@@ -198,7 +200,6 @@ internal static class CaptureStep
             {
                 continue;
             }
-
             if (!built.ContainsKey(relative))
             {
                 problems.Add($"{label}: exists in the captured folder but the build does not produce it: {relative}");

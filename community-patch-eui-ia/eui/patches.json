@@ -11,12 +11,12 @@
   ],
   "patches": [
     {
-      "id": "force-resync-and-stamp",
+      "id": "force-resync",
       "source": "3a",
       "path": "LUA/DiploCorner.lua",
       "dest": "CPEUI/DiploCorner.lua",
-      "patch": "diplocorner-force-resync-and-stamp.patch",
-      "comment": "Keeps the Force Resync button meaningful: it no longer disables itself on a refusal, it refreshes on every event that can change the answer (the original hook only fired on player turn start and the multiplayer player update, so the button stayed hidden for whole sessions), and it comes back after the resync reload. Also appends the build stamp."
+      "patch": "diplocorner-force-resync.patch",
+      "comment": "Keeps the Force Resync button meaningful: it no longer disables itself on a refusal, it refreshes on every event that can change the answer (the original hook only fired on player turn start and the multiplayer player update, so the button stayed hidden for whole sessions), and it comes back after the resync reload."
     },
     {
       "id": "cp-happiness",

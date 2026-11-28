@@ -40,17 +40,23 @@ Put `Assets\DLC\InfoAddict` back afterwards.
 
 ## Session C - two players, multiplayer
 
-Both players install the same release and delete the `cache` folder.
+Multiplayer runs the Community Patch from the community "CP Only" modpack DLC, not from the `MODS` menu.
 
-1. The host enables `(1) Community Patch` in `MODS` and creates a multiplayer game.
-2. Both players compare the build stamp and the fingerprint in `Lua.log`; they must be identical.
-3. Play until the game is clearly running, then have the host open the diplomacy corner.
-4. The host presses the Force Resync button.
+On both machines:
+
+1. Install the CP Only 5.5 modpack, `UI_bc1` and `InfoAddict` as [the install guide](install.md) says, and delete the `cache` folder.
+2. Start the game and choose `Multiplayer` from the main menu. Do not open `MODS`.
+
+Then:
+
+3. One player hosts, the other joins.
+4. Play until the game is clearly running, then have the host open the diplomacy corner.
+5. The host presses the Force Resync button.
 
 - [ ] The host sees the Force Resync button and the client does not.
 - [ ] Pressing it produces the Community Patch DLL's chat line about the scheduled resync.
 - [ ] Both clients reload and return to the same turn, and play continues.
-- [ ] After the reload, both build stamps are unchanged.
+- [ ] After the reload, both players are back in the game.
 - [ ] No new out of sync warning appears for several turns after the resync.
 - [ ] The whole recovery, from pressing the button to both players being back in the game, finishes
       in about a minute.
@@ -58,8 +64,8 @@ Both players install the same release and delete the `cache` folder.
 ## Collecting evidence
 
 The game writes its logs to `Documents\My Games\Sid Meier's Civilization 5\Logs`. Attach `Lua.log`
-and `Database.log` to any report, quote the build stamp line, and say which session failed. For a
-multiplayer problem, collect the logs from both machines.
+and `Database.log` to any report, and say which session failed. For a multiplayer problem, collect
+the logs from both machines.
 
 ## Pass criteria
 

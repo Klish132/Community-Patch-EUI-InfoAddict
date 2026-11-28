@@ -20,9 +20,7 @@ internal sealed class BuildRunner
         CopyOwnFiles();
         CopyInfoAddict();
 
-        var fingerprint = Checks.Fingerprint(_context);
-        var fileCount = Checks.FilesUnder(_context.EuiDlcRoot).Count + Checks.FilesUnder(_context.InfoAddictDlcRoot).Count + 1;
-        Packager.WriteBuildInfo(_context, fingerprint, fileCount);
+        var fileCount = Checks.FilesUnder(_context.EuiDlcRoot).Count + Checks.FilesUnder(_context.InfoAddictDlcRoot).Count;
 
         Checks.Run(_context);
         var checksums = Packager.WriteChecksums(_context);
@@ -31,7 +29,6 @@ internal sealed class BuildRunner
         _context.Step("Result");
         _context.StepDone($"version   {_context.Version}");
         _context.StepDone($"files     {fileCount}");
-        _context.StepDone($"stamp     {fingerprint}");
         _context.StepDone($"output    {_context.OutRoot}");
         _context.StepDone($"sums      {checksums}");
         if (zip is not null)
