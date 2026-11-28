@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  InfoAddict, packaged as a user interface only DLC for the Community Patch with EUI.
+
+  The game loads the mod inside Mods/ through this package's GameplaySkin. That is how the
+  Modpack Maker ships mods that are meant to load without the MODS menu; the layout and
+  identifiers below follow a package that was confirmed to load this exact mod version.
+  InfoAddict itself is not modified, so its modinfo md5 list stays valid.
+
+  The user interface is started from the leader screen in the EUI package
+  (LeaderHead/LeaderHeadRoot.lua), because a DLC never runs a mod entry point.
+-->
+<Civ5Package>
+	<GUID>{5f7a3c81-9d24-4e6b-b8a0-1c9d7e4f2a63}</GUID>
+	<SteamApp>235580</SteamApp>
+	<Version>1</Version>
+	<Priority>300</Priority>
+	<Key>bf6d34a0074b7ad4b1d1716475f7f7fe</Key>
+	<PTags>
+		<Tag>Version</Tag>
+	</PTags>
+	<Name>
+		<Value language="en_US">InfoAddict for CP + EUI</Value>
+	</Name>
+	<Description>
+		<Value language="en_US">Historical graphs and world facts by robk (InfoAddict v 22), packaged as a user interface only DLC for the Community Patch with Enhanced User Interface. It opens from the EUI information drop down. Files are unmodified; see the mod folder for its readme.</Value>
+	</Description>
+
+	<UISkin name="Expansion2Primary" set="Expansion2" platform="Common">
+		<GameplaySkin>
+			<Directory>Mods</Directory>
+		</GameplaySkin>
+	</UISkin>
+</Civ5Package>

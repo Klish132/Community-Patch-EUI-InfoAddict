@@ -10,3 +10,6 @@
 *.lua		eol=crlf
 *.xml		eol=crlf
 *.sql		eol=crlf
+
+#InfoAddict files are verified against the md5 list in its modinfo, so keep their exact bytes
+infoaddict/**	-text
