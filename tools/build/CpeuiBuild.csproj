@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Build tool for the CP-EUI + InfoAddict DLC pair.
+    Runs as a 32-bit process on purpose: the Lua syntax check loads the game's 32-bit
+    lua51_Win32.dll. Because the machine has no 32-bit shared .NET runtime, the tool is
+    published self-contained; see build.cmd in the repository root.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <RuntimeIdentifier>win-x86</RuntimeIdentifier>
+    <SelfContained>true</SelfContained>
+    <PublishSingleFile>true</PublishSingleFile>
+    <AssemblyName>CpeuiBuild</AssemblyName>
+    <RootNamespace>CpeuiBuild</RootNamespace>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <!-- The tool is Windows-only by design (game paths, registry, 32-bit Lua DLL). -->
+    <NoWarn>$(NoWarn);CA1416</NoWarn>
+  </PropertyGroup>
+
+</Project>

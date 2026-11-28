@@ -68,3 +68,20 @@ clang-output/
 #do not ignore lua-language-server configuration (LuaCATS)
 !.luacheckrc
 !.luarc.json
+
+#files of the CP-EUI + InfoAddict build tooling
+!*.cs
+!*.csproj
+!*.json
+!*.cmd
+!*.patch
+
+#the upstream "Build/" rule hides any folder called build, so include the tool folder explicitly
+!tools/build/
+!tools/build/**
+
+#build output of the tooling and the assembled DLC folders
+dist/
+tools/build/bin/
+tools/build/obj/
+tools/build/out/
