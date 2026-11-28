@@ -1,0 +1,14 @@
+# Keeps IDE and compiler output out of the repository.
+# The root .gitignore uses an allowlist and re-includes this folder with "!tools/build/**",
+# which also re-includes the generated folders, so the rules have to live here as well.
+
+# Rider / IntelliJ
+.idea/
+
+# Visual Studio
+.vs/
+
+# dotnet build and publish output (build.cmd publishes into out/)
+bin/
+obj/
+out/
