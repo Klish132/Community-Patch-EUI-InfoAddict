@@ -49,6 +49,14 @@
       "dest": "GameSetup/LoadScreen.lua",
       "patch": "loadscreen-mapmoddata.patch",
       "comment": "The (3a) layer clears MapModData on the load screen so includes do not cache into a table the game replaces later. Shipped here because the (3a) load screen itself is Vox Populi code."
+    },
+    {
+      "id": "eui2-priority",
+      "source": "uibc1",
+      "path": "EUI_2.Civ5Pkg",
+      "dest": "EUI_2.Civ5Pkg",
+      "patch": "eui2-priority.patch",
+      "comment": "Raises EUI's Expansion2 package from priority 250 to 350. The community CP multiplayer modpack ships its own copies of the vanilla InGame, CityView, LeaderHeadRoot, MapGenerator and MiniMapPanel screens at priority 300, and those copies would replace EUI's city view, leader screen and minimap in multiplayer. EUI now loads after the modpack."
     }
   ]
 }

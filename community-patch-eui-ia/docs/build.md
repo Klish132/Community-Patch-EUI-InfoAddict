@@ -64,7 +64,7 @@ write the zip if it would contain a script, an executable or a DLL.
 3. Copies every file listed in `eui\merge.json` from `(3a) VP - EUI Compatibility Files` to its
    destination in the package. Every file under the compatibility mod's UI folders must be listed
    either as a copy or as a deliberate skip, so a new file in a future release stops the build.
-4. Applies the five unified diffs from `eui\patches` to the upstream files named in
+4. Applies the six unified diffs from `eui\patches` to the upstream files named in
    `eui\patches.json`. There is no fuzz: if the surrounding lines changed, the build names the line
    it could not match.
 5. Copies `eui\files` into the package: the project package file, the highlight styles and the
@@ -137,14 +137,20 @@ folder: those files always come from upstream. To change one, either add an entr
   previous pack loaded the same files through a mod's `UpdateDatabase` action. If a future game build
   ever shows raw `TXT_KEY_` values for the EUI options or for InfoAddict, move the text files into a
   small mod inside the EUI DLC and load them with `UpdateDatabase` instead.
-- **Package identifiers.** `CPEUI.Civ5Pkg` uses a GUID unique to this project with priority 260, so
-  it loads after EUI's own packages. `InfoAddict.Civ5Pkg` uses priority 300 and mirrors the layout of
-  a package that was confirmed to load this mod. Do not reuse another project's GUID; the game treats
-  a GUID as the identity of an installed package.
+- **Package priorities.** `EUI_2.Civ5Pkg` is patched from priority 250 to 350. The community CP
+  multiplayer modpack is a DLC at priority 300 that ships its own copies of the vanilla `InGame`,
+  `CityView`, `LeaderHeadRoot`, `MapGenerator` and `MiniMapPanel` screens; without the bump, the
+  modpack's city view, leader screen and minimap replace EUI's in multiplayer. `CPEUI.Civ5Pkg` is at
+  360 so it still loads after EUI. Keep those numbers in this order when changing packages.
+- **Package identifiers.** `CPEUI.Civ5Pkg` uses a GUID unique to this project. `InfoAddict.Civ5Pkg`
+  mirrors the layout of a package that was confirmed to load this mod. Do not reuse another project's
+  GUID; the game treats a GUID as the identity of an installed package.
 - **Game build.** CP 5.5's executable hooks are tested on game build 1.0.3.279 with DirectX 11. A
   Steam update can invalidate them until the Community Patch ships an update.
 - **Cache.** After installing or replacing the DLC folders, delete the `cache` folder in the user's
-  Documents folder, or the game may keep the previous interface.
+  Documents folder, or the game may keep the previous interface. For multiplayer, delete it before
+  each session: a cache built with different content makes clients disagree, which shows up as
+  desyncs.
 
 ## Publishing a release
 

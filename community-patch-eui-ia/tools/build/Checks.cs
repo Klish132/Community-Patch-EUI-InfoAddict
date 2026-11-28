@@ -187,6 +187,8 @@ internal static class Checks
             new Marker("GameSetup/LoadScreen.lua", "MapModData = nil", "MapModData reset"),
             new Marker("Core/Highlights.xml", "<Highlights", "highlight styles"),
             new Marker("Text/CPEUI_vp_keys.xml", "Language_en_US", "fallback text keys"),
+            new Marker("EUI_2.Civ5Pkg", "<Priority>350</Priority>", "EUI priority above the multiplayer modpack"),
+            new Marker("CPEUI.Civ5Pkg", "<Priority>360</Priority>", "project package priority above EUI"),
         };
 
         foreach (var marker in markers)

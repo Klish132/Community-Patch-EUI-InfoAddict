@@ -5,7 +5,7 @@
   This package is new. It does not replace EUI's own packages: it adds one folder of its
   own (CPEUI) with the screens this project adds or patches, and the text files the
   Community Patch only layer needs. Loading happens after EUI's Expansion2 package
-  (priority 250), so nothing here can be shadowed by it.
+  (patched to priority 350), so nothing here can be shadowed by it.
 
   The GUID is unique to this project and stable between releases. Keep it unchanged:
   the game identifies an installed package by its GUID.
@@ -13,7 +13,7 @@
 <Civ5Package>
 	<GUID>{8e4c1d92-3b7a-4f58-9c21-6d0e5a2f7c13}</GUID>
 	<Version>1</Version>
-	<Priority>260</Priority>
+	<Priority>360</Priority>
 	<PTags>
 		<Tag>Version</Tag>
 	</PTags>

@@ -5,7 +5,7 @@
 | `UI_bc1\` | EUI with the Community Patch compatibility layer merged in. |
 | `InfoAddict\` | InfoAddict (v 22) by robk, unmodified, packaged as a DLC. |
 | `INSTALL.md` | This page. |
-| `CREDITS.md` | Authors and terms. |
+| `CREDITS.md` | Attributions and terms. |
 | `SHA256SUMS.txt` | Checksums of files. |
 
 ## Part 0 - requirements
@@ -22,7 +22,7 @@ Paths used below:
 
 ## Part 1 - install the Community Patch
 
-Single player and multiplayer install the Community Patch differently. Pick one path: the Community Patch mod and the modpack both contain the Community Patch, so do not install both at the same time.
+Single player and multiplayer install the Community Patch differently.
 
 ### Single player
 
@@ -32,14 +32,11 @@ Do **NOT** choose "Vox Populi (with EUI)" or "Vox Populi (no EUI)". Those option
 
 ### Multiplayer
 
-Civilization V does not load normal mods in multiplayer. The Community Patch has to be installed as a DLC instead: a modpack, packed by the community, that contains the Community Patch.
+The Community Patch has to be installed as a DLC: a modpack, packed by the community, that contains the Community Patch.
 
 1. Download the **CP Only** modpack for **5.5** from the community thread:
    [VoxPopuli Modpacks (Designed to be used primarily in multiplayer)](https://forums.civfanatics.com/threads/voxpopuli-modpacks-can-be-used-to-play-multiplayer-games-last-update-5-5.685164/).
-2. Install it the way that thread describes: extract the modpack folder into `...\Sid Meier's Civilization V\Assets\DLC`. Do not put it in `MODS`.
-3. Do not enable the Community Patch in `MODS` when you play multiplayer.
-
-The modpack is a separate community download. This project does not include it or support it; ask in that thread if the modpack itself does not work.
+2. Follow the thread's installation instructions
 
 ## Part 2 - stop Community Patch from replacing the EUI screens
 
@@ -70,7 +67,7 @@ You should end up with `Assets\DLC\UI_bc1\` and `Assets\DLC\InfoAddict\`, each c
 
 ## Part 5 - clear the game cache
 
-Delete the folder `Documents\My Games\Sid Meier's Civilization 5\cache`. The game rebuilds it on the next start. Skipping this step is the most common reason for a black screen or a stale interface. Delete it before every multiplayer session.
+Delete the folder `Documents\My Games\Sid Meier's Civilization 5\cache`. The game rebuilds it on the next start. Skipping this step is the most common reason for a black screen or a stale interface. **Delete it before every multiplayer session.**
 
 ## Part 6 - start the game
 
@@ -87,15 +84,7 @@ You should see:
 
 ## Playing multiplayer
 
-Multiplayer runs the Community Patch from the modpack DLC, not from the `MODS` menu.
-
-1. Every player installs the same CP Only 5.5 modpack, the same release of `UI_bc1` and `InfoAddict`, and deletes the `cache` folder.
-2. Do not enable any mod in `MODS`. The modpack DLC loads on its own.
-3. The host creates the multiplayer game, and the other players join.
-4. Compare `SHA256SUMS.txt` on every machine to confirm that all players run identical files.
-5. When the game drifts out of sync, the **host** presses the **Force Resync** button in the diplomacy corner. The Community Patch DLL schedules a resync at the next turn roll, every client reloads and rejoins the same turn.
-
-Clients do not have the button; CP 5.5 refuses resync requests from clients by design.
+Every player must install the same CP Only 5.5 modpack, the same release of `UI_bc1` and `InfoAddict`, and delete the `cache` folder.
 
 ## Rollback
 

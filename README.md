@@ -6,12 +6,11 @@ Everything this project owns lives in the `community-patch-eui-ia` folder. Every
 
 # Installation
 
-Single player and multiplayer install the Community Patch differently, so read the
-[install guide](community-patch-eui-ia/docs/install.md). Single player uses the Community Patch as a
-mod from the official Vox Populi installer. Multiplayer uses the Community Patch packed as a DLC by
-the community, from
-[this CivFanatics thread](https://forums.civfanatics.com/threads/voxpopuli-modpacks-can-be-used-to-play-multiplayer-games-last-update-5-5.685164/),
-because Civilization V does not load normal mods in multiplayer.
+Single player and multiplayer install the Community Patch differently, so read the [install guide](community-patch-eui-ia/docs/install.md). 
+
+Single player uses the Community Patch as a mod from the official Vox Populi installer.
+
+Multiplayer uses the Community Patch packed as a DLC by the community, from [this CivFanatics thread](https://forums.civfanatics.com/threads/voxpopuli-modpacks-can-be-used-to-play-multiplayer-games-last-update-5-5.685164/).
 
 ## Credits
 

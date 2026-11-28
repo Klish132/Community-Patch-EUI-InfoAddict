@@ -60,6 +60,9 @@ Then:
 - [ ] No new out of sync warning appears for several turns after the resync.
 - [ ] The whole recovery, from pressing the button to both players being back in the game, finishes
       in about a minute.
+- [ ] The EUI interface is visible in the game: EUI top panel with the classic happiness number, EUI
+      city view, EUI minimap and EUI leader screen, not the plain game screens.
+- [ ] The information drop down contains **InfoAddict** and opening it shows the graphs.
 
 ## Collecting evidence
 

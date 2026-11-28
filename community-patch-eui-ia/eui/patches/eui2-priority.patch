@@ -1,0 +1,12 @@
+diff --git a/UI_bc1/EUI_2.Civ5Pkg b/UI_bc1/EUI_2.Civ5Pkg
+--- a/UI_bc1/EUI_2.Civ5Pkg
++++ b/UI_bc1/EUI_2.Civ5Pkg
+@@ -2,7 +2,7 @@
+ <Civ5Package>
+ 	<GUID>{570f793e-fc33-417f-ae19-7cecccdd5f85}</GUID>
+ 	<Version>1</Version>
+-	<Priority>250</Priority>
++	<Priority>350</Priority>
+ 	<PTags>
+ 		<Tag>Version</Tag>
+ 	</PTags>
