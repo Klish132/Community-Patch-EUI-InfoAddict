@@ -1,0 +1,191 @@
+diff --git a/(3a) VP - EUI Compatibility Files/ImprovedTopPanel/TopPanel.lua b/TopPanel/TopPanel.lua
+--- a/(3a) VP - EUI Compatibility Files/ImprovedTopPanel/TopPanel.lua
++++ b/TopPanel/TopPanel.lua
+@@ -259,6 +259,167 @@ local function setTextToolTip( tipText )
+ 	return textTipControls.TopPanelMouseover:DoAutoSize()
+ end
+ 
++-------------------------------------------------
++-- CP-EUI: Community Patch only (no Vox Populi) happiness
++-- VP uses approval percentages and citizen needs; CP-only uses classic
++-- happiness - unhappiness. Ported from CP's own LUA/TopPanel.lua.
++-------------------------------------------------
++-- NB: GameInfo here is EUI's cache, which only accepts table conditions, so ask the DLL
++local CPEUI_IS_VP = Game.IsCustomModOption("BALANCE_VP") and true or false
++
++local function CPEUI_HappinessText()
++	local iHappiness = g_activePlayer:GetExcessHappiness()
++	if not g_activePlayer:IsEmpireUnhappy() then
++		return string.format("[ICON_HAPPINESS_1][COLOR:60:255:60:255]%i[/COLOR]", iHappiness)
++	elseif g_activePlayer:IsEmpireVeryUnhappy() then
++		return string.format("[ICON_HAPPINESS_4][COLOR:255:60:60:255]%i[/COLOR]", -iHappiness)
++	else
++		return string.format("[ICON_HAPPINESS_3][COLOR:255:60:60:255]%i[/COLOR]", -iHappiness)
++	end
++end
++
++local function CPEUI_HappinessTipText()
++	local pPlayer = g_activePlayer
++	local function ConvertTextKeyFormatDecimalTimes100( textKey, value )
++		return L( textKey, Locale.ToNumber( value / 100, "#.##" ) )
++	end
++	local strText
++	local iHappiness = pPlayer:GetExcessHappiness()
++
++	if not pPlayer:IsEmpireUnhappy() then
++		strText = L( "TXT_KEY_TP_TOTAL_HAPPINESS", iHappiness )
++	elseif pPlayer:IsEmpireVeryUnhappy() then
++		strText = L( "TXT_KEY_TP_TOTAL_UNHAPPINESS", "[ICON_HAPPINESS_4]", -iHappiness )
++	else
++		strText = L( "TXT_KEY_TP_TOTAL_UNHAPPINESS", "[ICON_HAPPINESS_3]", -iHappiness )
++	end
++
++	local iPoliciesHappiness = pPlayer:GetHappinessFromPolicies()
++	local iResourcesHappiness = pPlayer:GetHappinessFromResources()
++	local iExtraLuxuryHappiness = pPlayer:GetExtraHappinessPerLuxury()
++	local iCityHappiness = pPlayer:GetHappinessFromCities()
++	local iBuildingHappiness = pPlayer:GetHappinessFromBuildings()
++	local iTradeRouteHappiness = pPlayer:GetHappinessFromTradeRoutes()
++	local iReligionHappiness = pPlayer:GetHappinessFromReligion()
++	local iNaturalWonderHappiness = pPlayer:GetHappinessFromNaturalWonders()
++	local iExtraHappinessPerCity = pPlayer:GetExtraHappinessPerCity() * pPlayer:GetNumCities()
++	local iMinorCivHappiness = pPlayer:GetHappinessFromMinorCivs()
++	local iLeagueHappiness = pPlayer:GetHappinessFromLeagues()
++	local iEventHappiness = pPlayer:GetEventHappiness()
++	local iHandicapHappiness = pPlayer:GetHappiness() - iPoliciesHappiness - iResourcesHappiness - iCityHappiness - iBuildingHappiness - iTradeRouteHappiness - iReligionHappiness - iNaturalWonderHappiness - iMinorCivHappiness - iExtraHappinessPerCity - iLeagueHappiness - iEventHappiness
++
++	if pPlayer:IsEmpireVeryUnhappy() then
++		if pPlayer:IsEmpireSuperUnhappy() then
++			strText = strText .. "[NEWLINE][NEWLINE][COLOR:255:60:60:255]" .. L"TXT_KEY_TP_EMPIRE_SUPER_UNHAPPY" .. "[/COLOR]"
++		end
++		strText = strText .. "[NEWLINE][NEWLINE][COLOR:255:60:60:255]" .. L"TXT_KEY_TP_EMPIRE_VERY_UNHAPPY" .. "[/COLOR]"
++	elseif pPlayer:IsEmpireUnhappy() then
++		strText = strText .. "[NEWLINE][NEWLINE][COLOR:255:60:60:255]" .. L"TXT_KEY_TP_EMPIRE_UNHAPPY" .. "[/COLOR]"
++	end
++
++	local iTotalHappiness = iPoliciesHappiness + iResourcesHappiness + iCityHappiness + iBuildingHappiness + iMinorCivHappiness + iHandicapHappiness + iTradeRouteHappiness + iReligionHappiness + iNaturalWonderHappiness + iExtraHappinessPerCity + iLeagueHappiness + iEventHappiness
++
++	strText = strText .. "[NEWLINE][NEWLINE][COLOR:150:255:150:255]" .. L( "TXT_KEY_TP_HAPPINESS_SOURCES", iTotalHappiness )
++	strText = strText .. "[NEWLINE]  [ICON_BULLET]" .. L( "TXT_KEY_TP_HAPPINESS_FROM_RESOURCES", iResourcesHappiness )
++
++	local iBaseHappinessFromResources = 0
++	local iNumHappinessResources = 0
++	for resource in GameInfo.Resources() do
++		local iLux = pPlayer:GetHappinessFromLuxury( resource.ID )
++		if iLux > 0 then
++			strText = strText .. "[NEWLINE]          +" .. L( "TXT_KEY_TP_HAPPINESS_EACH_RESOURCE", iLux, resource.IconString, resource.Description )
++			iNumHappinessResources = iNumHappinessResources + 1
++			iBaseHappinessFromResources = iBaseHappinessFromResources + iLux
++		end
++	end
++	local iHappinessFromExtraResources = pPlayer:GetHappinessFromResourceVariety()
++	if iHappinessFromExtraResources > 0 then
++		strText = strText .. "[NEWLINE]          +" .. L( "TXT_KEY_TP_HAPPINESS_RESOURCE_VARIETY", iHappinessFromExtraResources )
++	end
++	if iExtraLuxuryHappiness >= 1 then
++		strText = strText .. "[NEWLINE]          +" .. L( "TXT_KEY_TP_HAPPINESS_EXTRA_PER_RESOURCE", iExtraLuxuryHappiness, iNumHappinessResources )
++	end
++	local iMiscHappiness = iResourcesHappiness - iBaseHappinessFromResources - iHappinessFromExtraResources - (iExtraLuxuryHappiness * iNumHappinessResources)
++	if iMiscHappiness > 0 then
++		strText = strText .. "[NEWLINE]          +" .. L( "TXT_KEY_TP_HAPPINESS_OTHER_SOURCES", iMiscHappiness )
++	end
++	if iEventHappiness > 0 then
++		strText = strText .. "[NEWLINE]          +" .. L( "TXT_KEY_TP_HAPPINESS_EVENT", iEventHappiness )
++	end
++
++	strText = strText .. "[NEWLINE]  [ICON_BULLET]" .. L( "TXT_KEY_TP_HAPPINESS_CITIES", iCityHappiness )
++	if iPoliciesHappiness >= 0 then
++		strText = strText .. "[NEWLINE]  [ICON_BULLET]" .. L( "TXT_KEY_TP_HAPPINESS_POLICIES", iPoliciesHappiness )
++	end
++	strText = strText .. "[NEWLINE]  [ICON_BULLET]" .. L( "TXT_KEY_TP_HAPPINESS_BUILDINGS", iBuildingHappiness )
++	if iTradeRouteHappiness ~= 0 then
++		strText = strText .. "[NEWLINE]  [ICON_BULLET]" .. L( "TXT_KEY_TP_HAPPINESS_CONNECTED_CITIES", iTradeRouteHappiness )
++	end
++	if iReligionHappiness ~= 0 then
++		strText = strText .. "[NEWLINE]  [ICON_BULLET]" .. L( "TXT_KEY_TP_HAPPINESS_STATE_RELIGION", iReligionHappiness )
++	end
++	if iNaturalWonderHappiness ~= 0 then
++		strText = strText .. "[NEWLINE]  [ICON_BULLET]" .. L( "TXT_KEY_TP_HAPPINESS_NATURAL_WONDERS", iNaturalWonderHappiness )
++	end
++	if iExtraHappinessPerCity ~= 0 then
++		strText = strText .. "[NEWLINE]  [ICON_BULLET]" .. L( "TXT_KEY_TP_HAPPINESS_CITY_COUNT", iExtraHappinessPerCity )
++	end
++	if iMinorCivHappiness ~= 0 then
++		strText = strText .. "[NEWLINE]  [ICON_BULLET]" .. L( "TXT_KEY_TP_HAPPINESS_CITY_STATE_FRIENDSHIP", iMinorCivHappiness )
++	end
++	if iLeagueHappiness ~= 0 then
++		strText = strText .. "[NEWLINE]  [ICON_BULLET]" .. L( "TXT_KEY_TP_HAPPINESS_LEAGUES", iLeagueHappiness )
++	end
++	strText = strText .. "[NEWLINE]  [ICON_BULLET]" .. L( "TXT_KEY_TP_HAPPINESS_DIFFICULTY_LEVEL", iHandicapHappiness ) .. "[/COLOR]"
++
++	-- Unhappiness
++	local iTotalUnhappiness = pPlayer:GetUnhappiness()
++	local iUnhappinessFromUnits = Locale.ToNumber( pPlayer:GetUnhappinessFromUnits() / 100, "#.##" )
++	local iUnhappinessFromCityCount = Locale.ToNumber( pPlayer:GetUnhappinessFromCityCount() / 100, "#.##" )
++	local iUnhappinessFromCapturedCityCount = Locale.ToNumber( pPlayer:GetUnhappinessFromCapturedCityCount() / 100, "#.##" )
++	local iUnhappinessFromPuppetCities = pPlayer:GetUnhappinessFromPuppetCityPopulation()
++	local unhappinessFromSpecialists = pPlayer:GetUnhappinessFromCitySpecialists()
++	local unhappinessFromPop = pPlayer:GetUnhappinessFromCityPopulation() - unhappinessFromSpecialists - iUnhappinessFromPuppetCities
++	local iUnhappinessFromPop = Locale.ToNumber( unhappinessFromPop / 100, "#.##" )
++	local iUnhappinessFromOccupiedCities = Locale.ToNumber( pPlayer:GetUnhappinessFromOccupiedCities() / 100, "#.##" )
++	local iUnhappinessPublicOpinion = pPlayer:GetUnhappinessFromPublicOpinion()
++	local iUnhappinessFromBuildings = pPlayer:GetUnhappinessFromBuildings()
++
++	strText = strText .. "[NEWLINE][NEWLINE][COLOR:255:150:150:255]" .. L( "TXT_KEY_TP_UNHAPPINESS_TOTAL", iTotalUnhappiness )
++	strText = strText .. "[NEWLINE]  [ICON_BULLET]" .. L( "TXT_KEY_TP_UNHAPPINESS_CITY_COUNT", iUnhappinessFromCityCount )
++	if iUnhappinessFromCapturedCityCount ~= "0" then
++		strText = strText .. "[NEWLINE]  [ICON_BULLET]" .. L( "TXT_KEY_TP_UNHAPPINESS_CAPTURED_CITY_COUNT", iUnhappinessFromCapturedCityCount )
++	end
++	strText = strText .. "[NEWLINE]  [ICON_BULLET]" .. L( "TXT_KEY_TP_UNHAPPINESS_POPULATION", iUnhappinessFromPop )
++	if iUnhappinessFromPuppetCities > 0 then
++		strText = strText .. "[NEWLINE]  [ICON_BULLET]" .. ConvertTextKeyFormatDecimalTimes100( "TXT_KEY_TP_UNHAPPINESS_PUPPET_CITIES", iUnhappinessFromPuppetCities )
++	end
++	if unhappinessFromSpecialists > 0 then
++		strText = strText .. "[NEWLINE]  [ICON_BULLET]" .. ConvertTextKeyFormatDecimalTimes100( "TXT_KEY_TP_UNHAPPINESS_SPECIALISTS", unhappinessFromSpecialists )
++	end
++	if iUnhappinessFromOccupiedCities ~= "0" then
++		strText = strText .. "[NEWLINE]  [ICON_BULLET]" .. L( "TXT_KEY_TP_UNHAPPINESS_OCCUPIED_POPULATION", iUnhappinessFromOccupiedCities )
++	end
++	if iUnhappinessFromUnits ~= "0" then
++		strText = strText .. "[NEWLINE]  [ICON_BULLET]" .. L( "TXT_KEY_TP_UNHAPPINESS_UNITS", iUnhappinessFromUnits )
++	end
++	if iPoliciesHappiness < 0 then
++		strText = strText .. "[NEWLINE]  [ICON_BULLET]" .. L( "TXT_KEY_TP_HAPPINESS_POLICIES", iPoliciesHappiness )
++	end
++	if iUnhappinessPublicOpinion > 0 then
++		strText = strText .. "[NEWLINE]  [ICON_BULLET]" .. L( "TXT_KEY_TP_UNHAPPINESS_PUBLIC_OPINION", iUnhappinessPublicOpinion )
++	end
++	if iUnhappinessFromBuildings > 0 then
++		strText = strText .. "[NEWLINE]  [ICON_BULLET]" .. L( "TXT_KEY_TP_UNHAPPINESS_BUILDINGS", iUnhappinessFromBuildings )
++	end
++	strText = strText .. "[/COLOR]"
++
++	if not OptionsManager.IsNoBasicHelp() then
++		strText = strText .. "[NEWLINE][NEWLINE]" .. L"TXT_KEY_TP_HAPPINESS_EXPLANATION"
++	end
++	return strText
++end
++
+ -------------------------------------------------
+ -- Great People
+ -------------------------------------------------
+@@ -596,6 +757,9 @@ local function UpdateTopPanelNow()
+ 				happinessText = L( "TXT_KEY_HAPPINESS_TOP_PANEL_VP", percentString, unhappypop, happypop)
+ 			end
+ 
++			if not CPEUI_IS_VP then
++				happinessText = CPEUI_HappinessText() -- CP-EUI: classic happiness number
++			end
+ 			Controls.HappinessString:SetText(happinessText)
+ 
+ 			local goldenAgeTurns = g_activePlayer:GetGoldenAgeTurns()
+@@ -1495,6 +1659,9 @@ if civ5_mode then
+ 	-------------------------------------------------
+ 	g_toolTipHandler.HappinessString = function()-- control )
+ 
++		if not CPEUI_IS_VP and g_isHappinessEnabled and g_activePlayer:IsAlive() then
++			return setTextToolTip( CPEUI_HappinessTipText() ) -- CP-EUI: CP-only breakdown
++		end
+ 		if (g_isHappinessEnabled and g_activePlayer:IsAlive()) then
+ 			local tips = table()
+ 			local tipText = ""

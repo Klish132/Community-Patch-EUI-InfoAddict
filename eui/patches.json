@@ -1,0 +1,54 @@
+{
+  "schema": 1,
+  "comment": [
+    "What this file does: it lists the upstream files the build patches before they reach the EUI",
+    "package. Each entry names the upstream file, the destination inside UI_bc1 and a unified diff",
+    "stored next to this file. The build applies the diff without fuzz, so if the upstream file",
+    "changes in a way that touches these lines, the build stops and names the line it could not",
+    "match instead of silently shipping a half-merged screen.",
+    "Source '3a' means (3a) VP - EUI Compatibility Files in this repository, 'uibc1' means UI_bc1.",
+    "Files copied unchanged are listed in merge.json."
+  ],
+  "patches": [
+    {
+      "id": "force-resync-and-stamp",
+      "source": "3a",
+      "path": "LUA/DiploCorner.lua",
+      "dest": "CPEUI/DiploCorner.lua",
+      "patch": "diplocorner-force-resync-and-stamp.patch",
+      "comment": "Keeps the Force Resync button meaningful: it no longer disables itself on a refusal, it refreshes on every event that can change the answer (the original hook only fired on player turn start and the multiplayer player update, so the button stayed hidden for whole sessions), and it comes back after the resync reload. Also appends the build stamp."
+    },
+    {
+      "id": "cp-happiness",
+      "source": "3a",
+      "path": "ImprovedTopPanel/TopPanel.lua",
+      "dest": "TopPanel/TopPanel.lua",
+      "patch": "toppanel-cp-happiness.patch",
+      "comment": "Adds the classic happiness number and breakdown for a Community Patch only game. The Vox Populi branch keeps the approval display; the switch is the existing BALANCE_VP check."
+    },
+    {
+      "id": "infoaddict-hook",
+      "source": "3a",
+      "path": "LUA/LeaderHeadRoot.lua",
+      "dest": "LeaderHead/LeaderHeadRoot.lua",
+      "patch": "leaderheadroot-infoaddict-hook.patch",
+      "comment": "Starts the InfoAddict screens from the leader screen, because a DLC never runs the mod entry point that would start them. The call is protected and does nothing when the InfoAddict DLC is not installed."
+    },
+    {
+      "id": "eui-option-labels",
+      "source": "uibc1",
+      "path": "Options/OptionsMenu.lua",
+      "dest": "Options/OptionsMenu.lua",
+      "patch": "optionsmenu-eui-labels.patch",
+      "comment": "Gives the EUI check boxes readable labels when the text keys are not in the database, so the options screen never shows TXT_KEY_EUI_ values."
+    },
+    {
+      "id": "mapmoddata-reset",
+      "source": "uibc1",
+      "path": "GameSetup/LoadScreen.lua",
+      "dest": "GameSetup/LoadScreen.lua",
+      "patch": "loadscreen-mapmoddata.patch",
+      "comment": "The (3a) layer clears MapModData on the load screen so includes do not cache into a table the game replaces later. Shipped here because the (3a) load screen itself is Vox Populi code."
+    }
+  ]
+}

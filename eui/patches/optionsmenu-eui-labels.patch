@@ -1,0 +1,62 @@
+diff --git a/UI_bc1/Options/OptionsMenu.lua b/Options/OptionsMenu.lua
+--- a/UI_bc1/Options/OptionsMenu.lua
++++ b/Options/OptionsMenu.lua
+@@ -24,6 +24,49 @@ local passwordsNotMatchString = Locale.ConvertTextKey( "TXT_KEY_OPSCREEN_TURN_NO
+ local passwordsNotMatchTooltipString = Locale.ConvertTextKey( "TXT_KEY_OPSCREEN_TURN_NOTIFY_SMTP_PASSWORDS_NOT_MATCH_TT" );
+ local g_isInGame = ContextPtr:GetID() == "OptionsMenu_InGame"
+ 
++-- ZMP: EUI option labels (VPUI_tips_en_us.xml in Documents/Text; Lua fallback if DB missing)
++local EUI_OPTION_FB = {
++	TXT_KEY_EUI_PROMOTION_FLAGS_DISPLAY = "Promotion Flags",
++	TXT_KEY_EUI_PROMOTION_FLAGS_BODY = "Display promotion icons above the unit flag.",
++	TXT_KEY_EUI_SEPARATE_CITY_PRODUCTION_DISPLAY = "Separate City Production Items",
++	TXT_KEY_EUI_SEPARATE_CITY_PRODUCTION_BODY = "Separate city production items into specific categories.",
++	TXT_KEY_EUI_HIGHLIGHT_BUILDING_BONUSES_DISPLAY = "Highlight Building Bonuses",
++	TXT_KEY_EUI_HIGHLIGHT_BUILDING_BONUSES_BODY = "Highlight plots buffed by a building when hovering it in the city production menu.",
++	TXT_KEY_EUI_SEPARATE_GP_RELIGIOUS_DISPLAY = "Separate Great Person and Religious Units",
++	TXT_KEY_EUI_SEPARATE_MILITARY_DOMAIN_DISPLAY = "Separate Military Units by Domain",
++	TXT_KEY_EUI_SEPARATE_PROJECTS_WONDERS_DISPLAY = "Separate Projects and Wonders",
++}
++
++local function ZMP_EuiOptionText( tag )
++	local text = Locale.ConvertTextKey( tag )
++	if type( text ) == "string" and text:sub( 1, 8 ) == "TXT_KEY_" then
++		return EUI_OPTION_FB[ tag ] or text
++	end
++	return text
++end
++
++-- CP-EUI: CheckBox controls have no SetText; the label lives in GetTextButton().
++-- The EUI_* texts are now in the CP-EUI text dump, so this only fills gaps.
++local function ZMP_SetCheckLabel( ctrl, key, tipKey )
++	if not ctrl then return end
++	local btn = ctrl.GetTextButton and ctrl:GetTextButton()
++	if btn and btn.SetText then
++		btn:SetText( ZMP_EuiOptionText( key ) )
++	end
++	if tipKey and ctrl.SetToolTipString then
++		ctrl:SetToolTipString( ZMP_EuiOptionText( tipKey ) )
++	end
++end
++
++local function ZMP_ApplyEuiOptionLabels()
++	ZMP_SetCheckLabel( Controls.HighlightBuildingBonusesCheckbox, "TXT_KEY_EUI_HIGHLIGHT_BUILDING_BONUSES_DISPLAY", "TXT_KEY_EUI_HIGHLIGHT_BUILDING_BONUSES_BODY" )
++	ZMP_SetCheckLabel( Controls.SeparateCityProductionCheckbox, "TXT_KEY_EUI_SEPARATE_CITY_PRODUCTION_DISPLAY", "TXT_KEY_EUI_SEPARATE_CITY_PRODUCTION_BODY" )
++	ZMP_SetCheckLabel( Controls.SeparateGPReligiousCheckbox, "TXT_KEY_EUI_SEPARATE_GP_RELIGIOUS_DISPLAY" )
++	ZMP_SetCheckLabel( Controls.SeparateMilitaryDomainCheckbox, "TXT_KEY_EUI_SEPARATE_MILITARY_DOMAIN_DISPLAY" )
++	ZMP_SetCheckLabel( Controls.SeparateProjectWondersCheckbox, "TXT_KEY_EUI_SEPARATE_PROJECTS_WONDERS_DISPLAY" )
++	ZMP_SetCheckLabel( Controls.PromotionFlagsCheckbox, "TXT_KEY_EUI_PROMOTION_FLAGS_DISPLAY", "TXT_KEY_EUI_PROMOTION_FLAGS_BODY" )
++end
++
+ ----------------------------------------------------------------
+ ----------------------------------------------------------------
+ local m_WindowResList = {
+@@ -753,6 +796,8 @@ function UpdateGameOptionsDisplay()
+ 
+ 	Controls.Tooltip1TimerSlider:SetValue(OptionsManager.GetTooltip1Seconds_Cached()/1000);
+ 	Controls.Tooltip2TimerSlider:SetValue(OptionsManager.GetTooltip2Seconds_Cached()/1000);
++
++	ZMP_ApplyEuiOptionLabels()
+ end
+ Events.GameOptionsChanged.Add(UpdateGameOptionsDisplay);
+ 

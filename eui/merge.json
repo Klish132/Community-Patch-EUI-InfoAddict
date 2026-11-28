@@ -1,0 +1,85 @@
+{
+  "schema": 1,
+  "comment": [
+    "What this file does: it lists every file of the (3a) VP - EUI Compatibility Files mod that the",
+    "build copies into the EUI package. The EUI download in this repository is a DLC, and a mod's UI",
+    "files load after DLC files; folding (3a) into the DLC keeps the CP-aware screens without asking",
+    "players to install and enable a second mod.",
+    "Sources are relative to (3a) VP - EUI Compatibility Files, destinations are relative to the",
+    "UI_bc1 package the build produces. Files that the build patches instead of copying are listed in",
+    "patches.json. Every file under LUA, ImprovedTopPanel, ImprovedTechTree and EUI must appear here,",
+    "either in Copies or in Skipped; the build stops when a new upstream file is not accounted for."
+  ],
+  "copies": [
+    { "source": "LUA/CityBannerManager.lua", "dest": "CityBanners/CityBannerManager.lua" },
+    { "source": "LUA/CityBannerManager.xml", "dest": "CityBanners/CityBannerManager.xml" },
+    { "source": "LUA/CityStateDiploPopup.lua", "dest": "CityStatePopup/CityStateDiploPopup.lua" },
+    { "source": "LUA/CityStateDiploPopup.xml", "dest": "CityStatePopup/CityStateDiploPopup.xml" },
+    { "source": "LUA/CityStateStatusHelper.lua", "dest": "Core/CityStateStatusHelper.lua" },
+    { "source": "LUA/CityView.lua", "dest": "CityView/CityView.lua" },
+    { "source": "LUA/CityView.xml", "dest": "CityView/CityView.xml" },
+    { "source": "LUA/CityView_small.xml", "dest": "CityView/CityView_small.xml" },
+    { "source": "LUA/DiploCorner.xml", "dest": "NotificationPanel/DiploCorner.xml" },
+    { "source": "LUA/EUI_core_library.lua", "dest": "Core/EUI_core_library.lua" },
+    { "source": "LUA/EUI_tooltip_library.lua", "dest": "Core/EUI_tooltip_library.lua" },
+    { "source": "LUA/IconSupport.lua", "dest": "Core/IconSupport.lua" },
+    { "source": "LUA/LeaderHeadRoot.xml", "dest": "LeaderHead/LeaderHeadRoot.xml" },
+    { "source": "LUA/NotificationPanel.lua", "dest": "NotificationPanel/NotificationPanel.lua" },
+    { "source": "LUA/NotificationPanel.xml", "dest": "NotificationPanel/NotificationPanel.xml" },
+    { "source": "LUA/PlotHelpManager.lua", "dest": "PlotHelp/PlotHelpManager.lua" },
+    { "source": "LUA/TradeLogic.lua", "dest": "LeaderHead/TradeLogic.lua" },
+    { "source": "LUA/UnitFlagManager.lua", "dest": "UnitFlagManager/UnitFlagManager.lua" },
+    { "source": "LUA/UnitFlagManager.xml", "dest": "UnitFlagManager/UnitFlagManager.xml" },
+    { "source": "LUA/UnitPanel.lua", "dest": "UnitPanel/UnitPanel.lua" },
+    { "source": "LUA/UnitPanel.xml", "dest": "UnitPanel/UnitPanel.xml" },
+    { "source": "LUA/UnitPanel_small.xml", "dest": "UnitPanel/UnitPanel_small.xml" },
+    { "source": "ImprovedTechTree/TechTree.lua", "dest": "TechTree/TechTree.lua" },
+    { "source": "ImprovedTechTree/TechTree.xml", "dest": "TechTree/TechTree.xml" },
+    { "source": "ImprovedTopPanel/TopPanel.xml", "dest": "TopPanel/TopPanel.xml" },
+    { "source": "ImprovedTopPanel/Text.xml", "dest": "Text/ImprovedTopPanel_Text.xml" },
+    { "source": "EUI/DC45_EventsOverview.dds", "dest": "Art/DC45_EventsOverview.dds" },
+    { "source": "EUI/DC45_UnitPromotions.dds", "dest": "Art/DC45_UnitPromotions.dds" },
+    { "source": "EUI/DC45_VassalOverview.dds", "dest": "Art/DC45_VassalOverview.dds" },
+    { "source": "EUI/DC45_WorkerPlanner.dds", "dest": "Art/DC45_WorkerPlanner.dds" },
+    { "source": "EUI/EUI_text_en_us.xml", "dest": "Text/EUI_text_en_us.xml" },
+    { "source": "EUI/NeededText.xml", "dest": "Text/NeededText.xml" }
+  ],
+  "skipped": [
+    {
+      "source": "LUA/LoadScreen.lua",
+      "reason": "Vox Populi load screen (it loads VP UI contexts); the CP-only layer patches the EUI LoadScreen.lua instead, see patches.json."
+    },
+    {
+      "source": "LUA/LoadScreen.xml",
+      "reason": "Layout of the Vox Populi load screen; the EUI load screen layout already fits the Community Patch only setup."
+    },
+    {
+      "source": "LUA/HappinessInfo.lua",
+      "reason": "Vox Populi happiness panel. The CP-only layer shows classic happiness in TopPanel.lua, and this screen reads VP-only data."
+    },
+    {
+      "source": "LUA/HappinessInfo.xml",
+      "reason": "Layout of the Vox Populi happiness panel, unused without Vox Populi."
+    },
+    {
+      "source": "LUA/MonopoliesInfo.lua",
+      "reason": "Vox Populi monopolies screen; the monopolies tables do not exist in a Community Patch only game."
+    },
+    {
+      "source": "LUA/MonopoliesInfo.xml",
+      "reason": "Layout of the Vox Populi monopolies screen, unused without Vox Populi."
+    },
+    {
+      "source": "LUA/PopulateUniques.lua",
+      "reason": "Vox Populi civilization-select uniques panel; the Community Patch only setup does not use it."
+    },
+    {
+      "source": "LUA/SocialPolicyPopup.lua",
+      "reason": "Vox Populi social policy screen; the EUI screen already handles the Community Patch only game."
+    },
+    {
+      "source": "LUA/SocialPolicyPopup.xml",
+      "reason": "Layout of the Vox Populi social policy screen, unused without Vox Populi."
+    }
+  ]
+}

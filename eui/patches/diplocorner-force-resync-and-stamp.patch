@@ -1,0 +1,76 @@
+diff --git a/(3a) VP - EUI Compatibility Files/LUA/DiploCorner.lua b/CPEUI/DiploCorner.lua
+--- a/(3a) VP - EUI Compatibility Files/LUA/DiploCorner.lua
++++ b/CPEUI/DiploCorner.lua
+@@ -547,18 +547,36 @@ function OnForceResyncButton()
+ 	local bOk, sReason = Exe.TryScheduleResync();
+ 	if not bOk then
+ 		print("Force resync refused: " .. tostring(sReason));
++	else
++		-- the DLL announces the schedule in chat; do not let this player click it twice
++		Controls.ForceResyncButton:SetDisabled(true);
+ 	end
+-	Controls.ForceResyncButton:SetDisabled(true);
+ end
+ Controls.ForceResyncButton:RegisterCallback(Mouse.eLClick, OnForceResyncButton);
+ 
++-- CP-EUI: the DLL's answer depends on who is host and on the turn clock (scheduling is
++-- refused while a turn roll is in progress), so the original hook set below - PlayerDoTurn -
++-- can fire while the answer is still "no" and then never run again until the next turn.
++-- In multiplayer that left the button hidden for a whole test session. Refresh it on every
++-- event that can change the answer, plus after load/reload so a resync re-shows it.
+ function UpdateForceResyncButton()
+ 	local bShowForceResync = Exe.CanScheduleResync();
+ 	Controls.ForceResyncButton:SetHide( not bShowForceResync );
+-	Controls.ForceResyncButton:SetDisabled(false);
++	if bShowForceResync then
++		Controls.ForceResyncButton:SetDisabled(false);
++	end
++end
++GameEvents.PlayerDoTurn.Add( UpdateForceResyncButton );
++if Events.MultiplayerGamePlayerUpdated then
++	Events.MultiplayerGamePlayerUpdated.Add( UpdateForceResyncButton );
++end
++for _, sEventName in ipairs({ "TurnBegin", "TurnEnd", "ActivePlayerTurnStart",
++	"LoadScreenClose", "GameplaySetActivePlayer" }) do
++	local pEvent = Events[sEventName];
++	if pEvent then
++		pEvent.Add( UpdateForceResyncButton );
++	end
+ end
+-GameEvents.PlayerDoTurn.Add(UpdateForceResyncButton);
+-Events.MultiplayerGamePlayerUpdated.Add(UpdateForceResyncButton);
+ 
+ -- Outside multiplayer the key is left to others. A refusal is shown only
+ -- on this machine; success is announced in chat by the DLL.
+@@ -671,3 +689,30 @@ OnActivePlayerTurnStart();
+ if(Game.IsOption("GAMEOPTION_NO_CULTURE_OVERVIEW_UI")) then
+ 	Controls.CultureOverviewButton:SetHide(true);
+ end
++
++--------------------------------------------------------------------------
++-- CP-EUI build stamp. The numbers come from CPEUI/CPEUI_BuildInfo.lua,
++-- which the build writes; the stamp only reports which build is running so
++-- players can compare installs. It changes no game state and sends nothing
++-- over the network.
++--------------------------------------------------------------------------
++local CPEUI_stampShown = false
++local function CPEUI_ShowBuildStamp()
++	if CPEUI_stampShown then
++		return
++	end
++	CPEUI_stampShown = true
++
++	if CPEUI_BUILD == nil then
++		pcall( include, "CPEUI_BuildInfo" )
++	end
++	if CPEUI_BUILD == nil then
++		return
++	end
++
++	local sText = string.format( "[CP-EUI] %s | files %s | built %s",
++		tostring( CPEUI_BUILD.Version ), tostring( CPEUI_BUILD.Fingerprint ), tostring( CPEUI_BUILD.Built ) )
++	print( sText )
++	Events.GameplayAlertMessage( sText )
++end
++Events.LoadScreenClose.Add( CPEUI_ShowBuildStamp )
+\ No newline at end of file
