@@ -12,4 +12,4 @@
 *.sql		eol=crlf
 
 #InfoAddict files are verified against the md5 list in its modinfo, so keep their exact bytes
-infoaddict/**	-text
+community-patch-eui-ia/infoaddict/**	-text

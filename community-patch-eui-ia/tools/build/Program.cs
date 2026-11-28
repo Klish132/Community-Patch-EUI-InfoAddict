@@ -20,6 +20,11 @@ internal static class Program
             }
 
             var context = BuildContext.Create(options);
+            if (options.CaptureFrom is not null)
+            {
+                return CaptureStep.Run(context, options.CaptureFrom);
+            }
+
             return new BuildRunner(context).Run();
         }
         catch (BuildException exception)

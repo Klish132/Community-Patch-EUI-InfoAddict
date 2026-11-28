@@ -1,7 +1,7 @@
-diff --git a/(3a) VP - EUI Compatibility Files/LUA/LeaderHeadRoot.lua b/LeaderHead/LeaderHeadRoot.lua
---- a/(3a) VP - EUI Compatibility Files/LUA/LeaderHeadRoot.lua
-+++ b/LeaderHead/LeaderHeadRoot.lua
-@@ -762,3 +762,35 @@ for addin in Modding.GetActivatedModEntryPoints("DiplomacyUIAddin") do
+diff --git a/UI_bc1/LeaderHead/LeaderHeadRoot.lua b/UI_bc1/LeaderHead/LeaderHeadRoot.lua
+--- a/UI_bc1/LeaderHead/LeaderHeadRoot.lua
++++ b/UI_bc1/LeaderHead/LeaderHeadRoot.lua
+@@ -762,3 +762,35 @@
  end
  
  -- Modpacks will add "g_uiAddins[#g_uiAddins + 1] = fileName" lines below
@@ -37,4 +37,3 @@ diff --git a/(3a) VP - EUI Compatibility Files/LUA/LeaderHeadRoot.lua b/LeaderHe
 +end
 +CPEUI_StartInfoAddict()
 +Events.LoadScreenClose.Add( CPEUI_StartInfoAddict )
-\ No newline at end of file

@@ -31,10 +31,7 @@ internal static class PatchStep
 
     public static void Apply(BuildContext context)
     {
-        var indexPath = Path.Combine(context.EuiSourceRoot, "patches.json");
-        TextFile.RequireFile(indexPath, "patch table");
-        var config = JsonSerializer.Deserialize<PatchConfig>(File.ReadAllText(indexPath), BuildContext.JsonOptions)
-            ?? throw new BuildException($"Could not read {indexPath}.");
+        var config = Load(context);
 
         context.Step($"Applying {config.Patches.Count} UI patches");
         foreach (var spec in config.Patches)
@@ -55,7 +52,16 @@ internal static class PatchStep
         }
     }
 
-    private static string ResolveSource(BuildContext context, PatchSpec spec)
+    /// <summary>Reads eui/patches.json. Capture mode uses it to find the upstream file and patch of each entry.</summary>
+    internal static PatchConfig Load(BuildContext context)
+    {
+        var indexPath = Path.Combine(context.EuiSourceRoot, "patches.json");
+        TextFile.RequireFile(indexPath, "patch table");
+        return JsonSerializer.Deserialize<PatchConfig>(File.ReadAllText(indexPath), BuildContext.JsonOptions)
+            ?? throw new BuildException($"Could not read {indexPath}.");
+    }
+
+    internal static string ResolveSource(BuildContext context, PatchSpec spec)
     {
         var root = spec.Source switch
         {
@@ -68,6 +74,9 @@ internal static class PatchStep
             Path.Combine(root, spec.Path.Replace('/', Path.DirectorySeparatorChar)),
             $"source file for patch '{spec.Id}'");
     }
+
+    internal static string PatchFile(BuildContext context, PatchSpec spec) =>
+        Path.Combine(context.EuiSourceRoot, "patches", spec.Patch);
 
     /// <summary>Applies every hunk of a unified diff; no fuzz, so a changed upstream file fails loudly.</summary>
     internal static string ApplyPatch(string source, string patch, string id)

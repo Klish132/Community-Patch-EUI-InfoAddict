@@ -69,19 +69,23 @@ clang-output/
 !.luacheckrc
 !.luarc.json
 
-#files of the CP-EUI + InfoAddict build tooling
+#the CP-EUI + InfoAddict project: everything this project owns lives in this one folder
+!community-patch-eui-ia/
+!community-patch-eui-ia/**
 !*.cs
 !*.csproj
 !*.json
 !*.cmd
 !*.patch
+!*.gitignore
 
 #the upstream "Build/" rule hides any folder called build, so include the tool folder explicitly
-!tools/build/
-!tools/build/**
+!community-patch-eui-ia/tools/build/
+!community-patch-eui-ia/tools/build/**
 
 #build output of the tooling and the assembled DLC folders
 dist/
-tools/build/bin/
-tools/build/obj/
-tools/build/out/
+community-patch-eui-ia/dist/
+community-patch-eui-ia/tools/build/bin/
+community-patch-eui-ia/tools/build/obj/
+community-patch-eui-ia/tools/build/out/

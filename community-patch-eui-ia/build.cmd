@@ -1,5 +1,6 @@
 @echo off
 rem Build tool launcher for maintainers. Never shipped to players.
+rem Run it from anywhere: community-patch-eui-ia\build.cmd [options]
 rem First run downloads the 32-bit .NET runtime pack; later runs take a few seconds.
 setlocal
 set "HERE=%~dp0"

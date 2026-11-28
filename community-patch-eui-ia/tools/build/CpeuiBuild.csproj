@@ -3,8 +3,8 @@
   <!--
     Build tool for the CP-EUI + InfoAddict DLC pair.
     Runs as a 32-bit process on purpose: the Lua syntax check loads the game's 32-bit
-    lua51_Win32.dll. Because the machine has no 32-bit shared .NET runtime, the tool is
-    published self-contained; see build.cmd in the repository root.
+    lua51_Win32.dll. Because a machine usually has no 32-bit shared .NET runtime, the tool is
+    published self-contained; see build.cmd in the project folder two levels above.
   -->
   <PropertyGroup>
     <OutputType>Exe</OutputType>

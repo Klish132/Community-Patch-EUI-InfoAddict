@@ -1,11 +1,10 @@
-diff --git a/(3a) VP - EUI Compatibility Files/ImprovedTopPanel/TopPanel.lua b/TopPanel/TopPanel.lua
---- a/(3a) VP - EUI Compatibility Files/ImprovedTopPanel/TopPanel.lua
-+++ b/TopPanel/TopPanel.lua
-@@ -259,6 +259,167 @@ local function setTextToolTip( tipText )
- 	return textTipControls.TopPanelMouseover:DoAutoSize()
+diff --git a/UI_bc1/TopPanel/TopPanel.lua b/UI_bc1/TopPanel/TopPanel.lua
+--- a/UI_bc1/TopPanel/TopPanel.lua
++++ b/UI_bc1/TopPanel/TopPanel.lua
+@@ -260,6 +260,167 @@
  end
  
-+-------------------------------------------------
+ -------------------------------------------------
 +-- CP-EUI: Community Patch only (no Vox Populi) happiness
 +-- VP uses approval percentages and citizen needs; CP-only uses classic
 +-- happiness - unhappiness. Ported from CP's own LUA/TopPanel.lua.
@@ -166,10 +165,11 @@ diff --git a/(3a) VP - EUI Compatibility Files/ImprovedTopPanel/TopPanel.lua b/T
 +	return strText
 +end
 +
- -------------------------------------------------
++-------------------------------------------------
  -- Great People
  -------------------------------------------------
-@@ -596,6 +757,9 @@ local function UpdateTopPanelNow()
+ 
+@@ -596,6 +757,9 @@
  				happinessText = L( "TXT_KEY_HAPPINESS_TOP_PANEL_VP", percentString, unhappypop, happypop)
  			end
  
@@ -179,7 +179,7 @@ diff --git a/(3a) VP - EUI Compatibility Files/ImprovedTopPanel/TopPanel.lua b/T
  			Controls.HappinessString:SetText(happinessText)
  
  			local goldenAgeTurns = g_activePlayer:GetGoldenAgeTurns()
-@@ -1495,6 +1659,9 @@ if civ5_mode then
+@@ -1495,6 +1659,9 @@
  	-------------------------------------------------
  	g_toolTipHandler.HappinessString = function()-- control )
  

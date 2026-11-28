@@ -1,7 +1,7 @@
-diff --git a/(3a) VP - EUI Compatibility Files/LUA/DiploCorner.lua b/CPEUI/DiploCorner.lua
---- a/(3a) VP - EUI Compatibility Files/LUA/DiploCorner.lua
-+++ b/CPEUI/DiploCorner.lua
-@@ -547,18 +547,36 @@ function OnForceResyncButton()
+diff --git a/UI_bc1/CPEUI/DiploCorner.lua b/UI_bc1/CPEUI/DiploCorner.lua
+--- a/UI_bc1/CPEUI/DiploCorner.lua
++++ b/UI_bc1/CPEUI/DiploCorner.lua
+@@ -547,18 +547,36 @@
  	local bOk, sReason = Exe.TryScheduleResync();
  	if not bOk then
  		print("Force resync refused: " .. tostring(sReason));
@@ -25,7 +25,9 @@ diff --git a/(3a) VP - EUI Compatibility Files/LUA/DiploCorner.lua b/CPEUI/Diplo
 +	if bShowForceResync then
 +		Controls.ForceResyncButton:SetDisabled(false);
 +	end
-+end
+ end
+-GameEvents.PlayerDoTurn.Add(UpdateForceResyncButton);
+-Events.MultiplayerGamePlayerUpdated.Add(UpdateForceResyncButton);
 +GameEvents.PlayerDoTurn.Add( UpdateForceResyncButton );
 +if Events.MultiplayerGamePlayerUpdated then
 +	Events.MultiplayerGamePlayerUpdated.Add( UpdateForceResyncButton );
@@ -36,13 +38,11 @@ diff --git a/(3a) VP - EUI Compatibility Files/LUA/DiploCorner.lua b/CPEUI/Diplo
 +	if pEvent then
 +		pEvent.Add( UpdateForceResyncButton );
 +	end
- end
--GameEvents.PlayerDoTurn.Add(UpdateForceResyncButton);
--Events.MultiplayerGamePlayerUpdated.Add(UpdateForceResyncButton);
++end
  
  -- Outside multiplayer the key is left to others. A refusal is shown only
  -- on this machine; success is announced in chat by the DLL.
-@@ -671,3 +689,30 @@ OnActivePlayerTurnStart();
+@@ -671,3 +689,30 @@
  if(Game.IsOption("GAMEOPTION_NO_CULTURE_OVERVIEW_UI")) then
  	Controls.CultureOverviewButton:SetHide(true);
  end
@@ -73,4 +73,3 @@ diff --git a/(3a) VP - EUI Compatibility Files/LUA/DiploCorner.lua b/CPEUI/Diplo
 +	Events.GameplayAlertMessage( sText )
 +end
 +Events.LoadScreenClose.Add( CPEUI_ShowBuildStamp )
-\ No newline at end of file

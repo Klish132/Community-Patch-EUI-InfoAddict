@@ -42,13 +42,14 @@ bc1, Gazebo or robk.
 The merged EUI package is the 5.5 EUI release plus the following. Everything else in `UI_bc1` is
 upstream and unchanged.
 
-Copied from `(3a) VP - EUI Compatibility Files` (the full list is in `eui/merge.json`): the
-compatibility versions of `CityBannerManager`, `CityStateDiploPopup`, `CityStateStatusHelper`,
-`CityView`, `DiploCorner.xml`, the EUI libraries, `IconSupport`, `LeaderHeadRoot.xml`,
-`NotificationPanel`, `PlotHelpManager`, `TradeLogic`, `UnitFlagManager`, `UnitPanel`, `TopPanel.xml`,
-the improved tech tree, four `DC45_*.dds` icons, and the EUI and top panel text files.
+Copied from `(3a) VP - EUI Compatibility Files` (the full list is in
+`community-patch-eui-ia/eui/merge.json`): the compatibility versions of `CityBannerManager`,
+`CityStateDiploPopup`, `CityStateStatusHelper`, `CityView`, `DiploCorner.xml`, the EUI libraries,
+`IconSupport`, `LeaderHeadRoot.xml`, `NotificationPanel`, `PlotHelpManager`, `TradeLogic`,
+`UnitFlagManager`, `UnitPanel`, `TopPanel.xml`, the improved tech tree, four `DC45_*.dds` icons, and
+the EUI and top panel text files.
 
-Patched (the diffs are in `eui/patches`):
+Patched (the diffs are in `community-patch-eui-ia/eui/patches`):
 
 - `CPEUI/DiploCorner.lua` - keeps the Force Resync button usable: it no longer disables itself when
   the DLL refuses, it refreshes on every event that can change the answer, and it reappears after a

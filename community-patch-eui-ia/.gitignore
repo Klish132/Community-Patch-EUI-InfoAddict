@@ -1,0 +1,17 @@
+# Keeps IDE files and build output out of the repository.
+# The root .gitignore uses an allowlist and re-includes this folder with "!community-patch-eui-ia/**",
+# which also re-includes generated folders, so the rules have to live here as well.
+
+# Rider / IntelliJ
+.idea/
+
+# Visual Studio
+.vs/
+
+# dotnet build and publish output (build.cmd publishes into tools/build/out)
+bin/
+obj/
+out/
+
+# assembled DLC folders and the release zip
+dist/

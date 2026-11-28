@@ -1,7 +1,7 @@
-diff --git a/UI_bc1/Options/OptionsMenu.lua b/Options/OptionsMenu.lua
+diff --git a/UI_bc1/Options/OptionsMenu.lua b/UI_bc1/Options/OptionsMenu.lua
 --- a/UI_bc1/Options/OptionsMenu.lua
-+++ b/Options/OptionsMenu.lua
-@@ -24,6 +24,49 @@ local passwordsNotMatchString = Locale.ConvertTextKey( "TXT_KEY_OPSCREEN_TURN_NO
++++ b/UI_bc1/Options/OptionsMenu.lua
+@@ -24,6 +24,49 @@
  local passwordsNotMatchTooltipString = Locale.ConvertTextKey( "TXT_KEY_OPSCREEN_TURN_NOTIFY_SMTP_PASSWORDS_NOT_MATCH_TT" );
  local g_isInGame = ContextPtr:GetID() == "OptionsMenu_InGame"
  
@@ -51,7 +51,7 @@ diff --git a/UI_bc1/Options/OptionsMenu.lua b/Options/OptionsMenu.lua
  ----------------------------------------------------------------
  ----------------------------------------------------------------
  local m_WindowResList = {
-@@ -753,6 +796,8 @@ function UpdateGameOptionsDisplay()
+@@ -753,6 +796,8 @@
  
  	Controls.Tooltip1TimerSlider:SetValue(OptionsManager.GetTooltip1Seconds_Cached()/1000);
  	Controls.Tooltip2TimerSlider:SetValue(OptionsManager.GetTooltip2Seconds_Cached()/1000);

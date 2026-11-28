@@ -76,5 +76,5 @@ internal static class Packager
         Checks.FilesUnder(context.EuiDlcRoot).Concat(Checks.FilesUnder(context.InfoAddictDlcRoot));
 
     private static string Document(BuildContext context, string name) =>
-        TextFile.RequireFile(Path.Combine(context.RepoRoot, "docs", name), "player documentation");
+        TextFile.RequireFile(Path.Combine(context.DocsRoot, name), "player documentation");
 }

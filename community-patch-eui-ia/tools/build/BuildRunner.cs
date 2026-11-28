@@ -48,6 +48,7 @@ internal sealed class BuildRunner
     {
         _context.Say("CP-EUI + InfoAddict build");
         _context.Say($"  repository  {_context.RepoRoot}");
+        _context.Say($"  project     {_context.ProjectRoot}");
         _context.Say($"  version     {_context.Version}");
         _context.Say($"  output      {_context.OutRoot}");
         _context.Say($"  game        {_context.GameDir ?? "(not found; Lua check skipped)"}");
