@@ -1,4 +1,4 @@
-﻿# Testing
+# Testing
 
 What to check before publishing a release. The build already proves that the files are complete and that every Lua file compiles; the checks here prove that the game agrees.
 
@@ -45,11 +45,11 @@ Put `Assets\DLC\InfoAddict` back afterwards.
 
 ## Session C - two players, multiplayer
 
-Multiplayer runs the Community Patch from the community "CP Only" modpack DLC, not from the `MODS` menu.
+Multiplayer runs the Community Patch from the community "Community Patch Only" modpack DLC, not from the `MODS` menu.
 
 On both machines:
 
-1. Install the CP Only 5.5 modpack, `UI_bc1` and `InfoAddict` as [the install guide](install.md) says, and delete the `cache` folder.
+1. Install the Community Patch Only 5.5 modpack, `UI_bc1` and `InfoAddict` as [the install guide](install.md) says, and delete the `cache` folder.
 2. Start the game and choose `Multiplayer` from the main menu. Do not open `MODS`.
 
 Then:

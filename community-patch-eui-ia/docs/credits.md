@@ -8,7 +8,7 @@ This project does not modify or redistribute the Community Patch.
 **InfoAddict** - by Rob K (robk). [Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=79000477) | [CivFanatics page](https://forums.civfanatics.com/showthread.php?t=391069).
 This project redistributes the unmodified files with the author's readme.
 
-**zero-nine** - whose CP + EUI pack for 5.4.8 served as a baseline for this project. Their merge was ported to 5.5 by this project. [CivFanatics profile](https://forums.civfanatics.com/members/zero-nine.345530/)
+**zero-nine** - whose Community Patch + EUI pack for 5.4.8 served as a baseline for this project. Their merge was ported to 5.5 by this project. [CivFanatics profile](https://forums.civfanatics.com/members/zero-nine.345530/)
 
 ## License and terms
 

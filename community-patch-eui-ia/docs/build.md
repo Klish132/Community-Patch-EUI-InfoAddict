@@ -1,4 +1,4 @@
-﻿# Build and maintenance notes
+# Build and maintenance notes
 
 This page is for whoever builds or updates the releases. Players only need
 [the install guide](install.md).
@@ -64,7 +64,7 @@ write the zip if it would contain a script, an executable or a DLL.
 2. Copies `UI_bc1` from the repository into `dist\UI_bc1` (190 files). This skin stays as upstream
    shipped it.
 3. Copies every file listed in `eui\merge.json` from `(3a) VP - EUI Compatibility Files` into
-   `dist\UI_bc1\Mods\CP-EUI`. The CP-aware screens keep the (3a) file names: the game loads mod user
+   `dist\UI_bc1\Mods\CP-EUI`. The Community Patch-aware screens keep the (3a) file names: the game loads mod user
    interface after DLC user interface, so they replace EUI's screens while the game runs. Every file
    under the compatibility mod's UI folders must be listed either as a copy or as a deliberate skip,
    so a new file in a future release stops the build.
@@ -155,20 +155,20 @@ folder: those files always come from upstream. To change one, either add an entr
   `Mods\CP-EUI` for the in-game overrides.
 - **Text loading.** This game build does not load text from a hand-made DLC package: `<TextData>` entries, a `<Gameplay><GameData>` file and an `Override` folder are ignored, and a mod that lives inside a DLC does not run its database actions either. Probed on build 1.0.3.279 and confirmed by the working reference installer `Alpakinator/civ5vp-installer`. The one text channel the game reads in single player and multiplayer is `Documents\My Games\Sid Meier's Civilization 5\Text\`, so every string this project adds is merged into `Text\CP-EUI-InfoAddict_Text.xml` instead. If a screen shows a raw `TXT_KEY_` name, that file is missing or the game cache was not cleared after it changed.
 - **Empty text rows abort the file.** The game's text loader stops the whole file at a row whose `<Text>` is empty (`Language_en_US.Text may not be NULL`), silently dropping every later string. `TextStep` therefore skips strings that are empty after trimming and de-duplicates tags case-insensitively. The build's check that every key a screen looks up is present catches the class, but when adding a text source, verify no empty values sneak in.
-- **Package priorities.** `EUI_2.Civ5Pkg` is patched from priority 250 to 350. The community CP
-  multiplayer modpack is a DLC at priority 300 that ships its own copies of the vanilla `InGame`,
-  `CityView`, `LeaderHeadRoot`, `MapGenerator` and `MiniMapPanel` screens; without the bump, the
-  modpack's city view, leader screen and minimap replace EUI's in multiplayer. `CPEUI.Civ5Pkg` keeps
-  priority 360 so its package still loads after EUI. Keep those numbers in this order when changing
-  packages.
+- **Package priorities.** `EUI_2.Civ5Pkg` is patched from priority 250 to 350. The community
+  Community Patch multiplayer modpack is a DLC at priority 300 that ships its own copies of the
+  vanilla `InGame`, `CityView`, `LeaderHeadRoot`, `MapGenerator` and `MiniMapPanel` screens; without
+  the bump, the modpack's city view, leader screen and minimap replace EUI's in multiplayer.
+  `CPEUI.Civ5Pkg` keeps priority 360 so its package still loads after EUI. Keep those numbers in
+  this order when changing packages.
 - **Package identifiers.** `CPEUI.Civ5Pkg` uses a GUID unique to this project. `InfoAddict.Civ5Pkg`
   mirrors the layout of a package that was confirmed to load this mod. Do not reuse another project's
   GUID; the game treats a GUID as the identity of an installed package.
 - **Mod identifiers.** The CP-EUI mod and the InfoAddict text mod keep their IDs between releases, the
   same way the packages do. `CP-EUI.modinfo` also declares a dependency on `(1) Community Patch`, so
   the layer stays off when the Community Patch is not installed.
-- **Game build.** CP 5.5's executable hooks are tested on game build 1.0.3.279 with DirectX 11. A
-  Steam update can invalidate them until the Community Patch ships an update.
+- **Game build.** Community Patch 5.5's executable hooks are tested on game build 1.0.3.279 with
+  DirectX 11. A Steam update can invalidate them until the Community Patch ships an update.
 - **Cache.** After installing or replacing the DLC folders, delete the `cache` folder in the user's
   Documents folder, or the game may keep the previous interface. For multiplayer, delete it before
   each session: a cache built with different content makes clients disagree, which shows up as
