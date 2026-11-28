@@ -1,4 +1,4 @@
-using System.IO.Compression;
+﻿using System.IO.Compression;
 using System.Text;
 
 namespace CpeuiBuild;
@@ -57,7 +57,9 @@ internal static class Packager
     }
 
     private static IEnumerable<string> AllPackageFiles(BuildContext context) =>
-        Checks.FilesUnder(context.EuiDlcRoot).Concat(Checks.FilesUnder(context.InfoAddictDlcRoot));
+        Checks.FilesUnder(context.EuiDlcRoot)
+            .Concat(Checks.FilesUnder(context.InfoAddictDlcRoot))
+            .Concat(Checks.FilesUnder(context.TextOutRoot));
 
     private static string Document(BuildContext context, string name) =>
         TextFile.RequireFile(Path.Combine(context.DocsRoot, name), "player documentation");

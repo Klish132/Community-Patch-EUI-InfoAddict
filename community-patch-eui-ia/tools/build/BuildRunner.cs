@@ -1,6 +1,6 @@
 namespace CpeuiBuild;
 
-/// <summary>The build: copy upstream files, merge the compatibility layer, patch, check, package.</summary>
+/// <summary>The build: copy upstream files, stage the CP-EUI mod, patch, check, package.</summary>
 internal sealed class BuildRunner
 {
     private readonly BuildContext _context;
@@ -18,9 +18,14 @@ internal sealed class BuildRunner
         MergeStep.Apply(_context);
         PatchStep.Apply(_context);
         CopyOwnFiles();
+        CopyOwnModFiles();
         CopyInfoAddict();
+        ModInfoStep.WriteAll(_context);
+        TextStep.Write(_context);
 
-        var fileCount = Checks.FilesUnder(_context.EuiDlcRoot).Count + Checks.FilesUnder(_context.InfoAddictDlcRoot).Count;
+        var fileCount = Checks.FilesUnder(_context.EuiDlcRoot).Count
+            + Checks.FilesUnder(_context.InfoAddictDlcRoot).Count
+            + Checks.FilesUnder(_context.TextOutRoot).Count;
 
         Checks.Run(_context);
         var checksums = Packager.WriteChecksums(_context);
@@ -56,7 +61,7 @@ internal sealed class BuildRunner
         _context.Step("Preparing the output folder");
         if (Directory.Exists(_context.OutRoot))
         {
-            foreach (var folder in new[] { _context.EuiDlcRoot, _context.InfoAddictDlcRoot })
+            foreach (var folder in new[] { _context.EuiDlcRoot, _context.InfoAddictDlcRoot, _context.TextOutRoot })
             {
                 if (Directory.Exists(folder))
                 {
@@ -67,9 +72,11 @@ internal sealed class BuildRunner
 
         TextFile.EnsureDirectory(_context.EuiDlcRoot);
         TextFile.EnsureDirectory(_context.InfoAddictDlcRoot);
+        TextFile.EnsureDirectory(_context.TextOutRoot);
         _context.StepDone(_context.OutRoot);
     }
 
+    /// <summary>Copies the EUI package unmodified: the skin keeps loading its own screens and libraries.</summary>
     private void CopyBasePackage()
     {
         _context.Step("Copying the upstream EUI package");
@@ -108,8 +115,30 @@ internal sealed class BuildRunner
             copied++;
         }
 
-        _context.Step("Copying the CP-EUI files");
+        _context.Step("Copying the files this project applies to the EUI skin");
         _context.StepDone($"{copied} files from eui/files.");
+    }
+
+    private void CopyOwnModFiles()
+    {
+        var root = _context.EuiModSourceRoot;
+        if (!Directory.Exists(root))
+        {
+            throw new BuildException($"Missing eui/mod folder: {root}");
+        }
+
+        var copied = 0;
+        foreach (var file in Directory.EnumerateFiles(root, "*", SearchOption.AllDirectories))
+        {
+            var relative = Path.GetRelativePath(root, file);
+            var dest = Path.Combine(_context.EuiModRoot, relative);
+            TextFile.EnsureDirectory(Path.GetDirectoryName(dest)!);
+            File.Copy(file, dest, overwrite: true);
+            copied++;
+        }
+
+        _context.Step("Copying the files this project owns inside the CP-EUI mod");
+        _context.StepDone($"{copied} files from eui/mod.");
     }
 
     private void CopyInfoAddict()
@@ -135,6 +164,25 @@ internal sealed class BuildRunner
             Path.Combine(_context.InfoAddictSourceRoot, "InfoAddict.Civ5Pkg"),
             "InfoAddict package file");
         File.Copy(package, Path.Combine(_context.InfoAddictDlcRoot, "InfoAddict.Civ5Pkg"), overwrite: true);
-        _context.StepDone($"{copied} mod files plus the package file.");
+
+        // The unmodified mod files are copied as they are, but a mod inside a DLC never runs its
+        // own database updates, so the text it needs is loaded by a companion mod of our own.
+        var infoAddictMod = Path.Combine(_context.InfoAddictSourceRoot, "Mods", "InfoAddict (v 22)");
+        var textFolder = Path.Combine(infoAddictMod, "XML");
+        var textCopied = 0;
+        foreach (var file in Directory.EnumerateFiles(textFolder, "InfoAddictText_*.xml", SearchOption.TopDirectoryOnly))
+        {
+            var dest = Path.Combine(_context.InfoAddictTextModRoot, "XML", Path.GetFileName(file));
+            TextFile.EnsureDirectory(Path.GetDirectoryName(dest)!);
+            File.Copy(file, dest, overwrite: true);
+            textCopied++;
+        }
+
+        if (textCopied == 0)
+        {
+            throw new BuildException($"No InfoAddict text files found in {textFolder}.");
+        }
+
+        _context.StepDone($"{copied} mod files plus the package file and {textCopied} text files.");
     }
 }

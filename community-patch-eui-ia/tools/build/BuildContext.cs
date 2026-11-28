@@ -26,9 +26,24 @@ internal sealed class BuildContext
     public string EuiDlcRoot => Path.Combine(OutRoot, "UI_bc1");
     public string InfoAddictDlcRoot => Path.Combine(OutRoot, "InfoAddict");
 
+    /// <summary>The text file for Documents\My Games\Sid Meier's Civilization 5\Text.</summary>
+    public string TextOutRoot => Path.Combine(OutRoot, "Text");
+
+    /// <summary>The CP-EUI mod inside the EUI package: the game loads its user interface after EUI's.</summary>
+    public string EuiModRoot => Path.Combine(EuiDlcRoot, "Mods", "CP-EUI");
+
+    public string InfoAddictModRoot => Path.Combine(InfoAddictDlcRoot, "Mods", "InfoAddict (v 22)");
+
+    /// <summary>The companion mod that loads InfoAddict's text, because the mod inside its DLC cannot.</summary>
+    public string InfoAddictTextModRoot => Path.Combine(InfoAddictDlcRoot, "Mods", "InfoAddict Text");
+
     public string UiBc1SourceRoot => Path.Combine(RepoRoot, "UI_bc1");
     public string Compat3aSourceRoot => Path.Combine(RepoRoot, "(3a) VP - EUI Compatibility Files");
     public string EuiSourceRoot => Path.Combine(ProjectRoot, "eui");
+
+    /// <summary>Files this project authors that belong to the CP-EUI mod (they are copied into Mods/CP-EUI).</summary>
+    public string EuiModSourceRoot => Path.Combine(ProjectRoot, "eui", "mod");
+
     public string InfoAddictSourceRoot => Path.Combine(ProjectRoot, "infoaddict");
     public string DocsRoot => Path.Combine(ProjectRoot, "docs");
 

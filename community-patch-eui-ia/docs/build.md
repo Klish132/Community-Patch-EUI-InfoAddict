@@ -1,4 +1,4 @@
-# Build and maintenance notes
+﻿# Build and maintenance notes
 
 This page is for whoever builds or updates the releases. Players only need
 [the install guide](install.md).
@@ -47,9 +47,10 @@ passed to the tool, so it can also be run from any current directory.
 
 ```
 community-patch-eui-ia\dist\
-  UI_bc1\                          EUI DLC: upstream EUI + merged (3a) + patches + CPEUI files
-  InfoAddict\                      InfoAddict DLC: package + untouched mod folder
-  SHA256SUMS.txt                   checksums of every file in both folders
+  UI_bc1\                          EUI DLC: untouched EUI skin, the CPEUI package and the CP-EUI mod
+  InfoAddict\                      InfoAddict DLC: the package, the untouched mod and its text mod
+  Text\                            CP-EUI-InfoAddict_Text.xml for Documents\My Games\Sid Meier's Civilization 5\Text
+  SHA256SUMS.txt                   checksums of every file in all three folders
   CP-EUI-InfoAddict-<version>.zip  release (only with -Zip)
 ```
 
@@ -60,33 +61,46 @@ write the zip if it would contain a script, an executable or a DLL.
 ## What the build does
 
 1. Deletes the previous `dist\UI_bc1` and `dist\InfoAddict` folders.
-2. Copies `UI_bc1` from the repository into `dist\UI_bc1` (190 files).
-3. Copies every file listed in `eui\merge.json` from `(3a) VP - EUI Compatibility Files` to its
-   destination in the package. Every file under the compatibility mod's UI folders must be listed
-   either as a copy or as a deliberate skip, so a new file in a future release stops the build.
-4. Applies the six unified diffs from `eui\patches` to the upstream files named in
-   `eui\patches.json`. There is no fuzz: if the surrounding lines changed, the build names the line
-   it could not match.
-5. Copies `eui\files` into the package: the project package file, the highlight styles and the
-   fallback text.
-6. Copies `infoaddict\Mods` and the InfoAddict package file into `dist\InfoAddict`.
-7. Checks the result: every package directory exists and has files, every text file listed in a
-   package exists, authored XML parses, no empty files, every Lua file compiles with the game's Lua
-   5.1, the InfoAddict modinfo md5 list matches, the expected markers are present and the removed
-   settler vision code is absent.
-8. Writes `SHA256SUMS.txt` and optionally writes the zip.
+2. Copies `UI_bc1` from the repository into `dist\UI_bc1` (190 files). This skin stays as upstream
+   shipped it.
+3. Copies every file listed in `eui\merge.json` from `(3a) VP - EUI Compatibility Files` into
+   `dist\UI_bc1\Mods\CP-EUI`. The CP-aware screens keep the (3a) file names: the game loads mod user
+   interface after DLC user interface, so they replace EUI's screens while the game runs. Every file
+   under the compatibility mod's UI folders must be listed either as a copy or as a deliberate skip,
+   so a new file in a future release stops the build.
+4. Applies the unified diffs from `eui\patches` to the upstream files named in `eui\patches.json`.
+   Most of them land in `Mods\CP-EUI`; a few patch files of the EUI skin itself. There is no fuzz: if
+   the surrounding lines changed, the build names the line it could not match.
+5. Copies `eui\files` over the EUI skin (the project package file, the highlight styles) and
+   `eui\mod` into `Mods\CP-EUI` (the fallback text).
+6. Writes `Mods\CP-EUI\CPEUI.modinfo` and `Mods\InfoAddict Text\InfoAddictText.modinfo` from the files
+   that actually landed in the folders, with the md5 values the game checks.
+7. Copies `infoaddict\Mods` and the InfoAddict package file into `dist\InfoAddict`, plus the
+   InfoAddict text files that its companion mod carries.
+8. Writes `dist\Text\CP-EUI-InfoAddict_Text.xml`: one XML with the English strings from the upstream
+   VPUI, EUI and Improved Top Panel text, this project's Community Patch only fallback strings and
+   InfoAddict's six translated languages, merged by tag (later sources win). This file is what makes
+   the interface show text: put it in `Documents\My Games\Sid Meier's Civilization 5\Text`. The
+   build refuses to pass when it is missing or loses a key the screens look up.
+9. Checks the result: every package directory exists and has files, authored XML parses, no empty
+   files, every Lua file compiles with the game's Lua 5.1, both generated modinfo files list exactly
+   the files of their folders, the EUI skin differs from upstream only where a patch says it may, the
+   InfoAddict folder is byte-identical to the mod download, the expected markers are present and the
+   removed settler vision code is absent.
+10. Writes `SHA256SUMS.txt` and optionally writes the zip.
 
 ## The merge model
 
 Two tables describe the delta against upstream, and nothing else should need editing for a version
 bump.
 
-- `eui\merge.json` lists files copied unchanged from `(3a)` to the EUI package, plus the files
-  deliberately not merged and the reason for each. The build stops if the `(3a)` folder has a UI file
+- `eui\merge.json` lists files copied unchanged from `(3a)` into `Mods\CP-EUI`, plus the files
+  deliberately not copied and the reason for each. The build stops if the `(3a)` folder has a UI file
   that the table does not mention.
 - `eui\patches.json` lists files that are patched, with the source root (`3a` or `uibc1`), the source
-  path, the destination and the patch file. The diffs in `eui\patches` are ordinary unified diffs
-  against the upstream file; they are committed so a reviewer can read exactly what changed.
+  path, the destination (a `Mods/CP-EUI/...` path or an EUI skin path) and the patch file. The diffs
+  in `eui\patches` are ordinary unified diffs against the upstream file; they are committed so a
+  reviewer can read exactly what changed.
 
 ## Working on the layer (capture mode)
 
@@ -103,7 +117,8 @@ patched screen is:
    `Assets\DLC` folder, or a single `UI_bc1` folder. The tool:
    - regenerates each patch in `eui\patches` from the upstream file and the edited file, and proves the
      generated diff applies back to the edited file before writing it;
-   - copies edited files this project owns back into `eui\files`;
+   - copies edited files this project owns back into `eui\files` (EUI skin additions) or `eui\mod`
+     (files of the CP-EUI mod);
    - rebuilds into a temporary folder and compares it with the captured one, so an edit that the
      project cannot store is reported instead of silently lost.
 5. Review the change with `git diff community-patch-eui-ia\eui` and commit it.
@@ -111,7 +126,7 @@ patched screen is:
 `-Capture` fails when a file that the build copies from EUI or `(3a)` was edited in the captured
 folder: those files always come from upstream. To change one, either add an entry to
 `eui\patches.json` (the diff is then generated by `-Capture`) or put a copy of the whole file in
-`eui\files`, which the build copies over the package.
+`eui\mod`, which the build copies into the CP-EUI mod.
 
 ## Updating to a new Community Patch or EUI release
 
@@ -119,9 +134,9 @@ folder: those files always come from upstream. To change one, either add an entr
 2. Run the build. If a patch no longer applies, the message names the file and the line where the
    context stopped matching. Open the patch and the upstream file, move the hunk to the new context,
    and run the build again. Keep the change itself the same, or rewrite the patch deliberately.
-3. If the `(3a)` folder gained files, the build lists them; decide whether they replace an EUI file
-   (add them to `merge.json`), are Vox Populi only (list them as skipped with a reason), or need a
-   patch (add them to `patches.json`, then `-Capture` the new file).
+3. If the `(3a)` folder gained files, the build lists them; decide whether they belong in the CP-EUI
+   mod (add them to `merge.json`), are Vox Populi only (list them as skipped with a reason), or need
+   a patch (add them to `patches.json`, then `-Capture` the new file).
 4. Bump `eui\version.txt`, run `community-patch-eui-ia\build.cmd -Zip`, and test with the checklist in
    [testing notes](testing.md) before publishing.
 
@@ -133,18 +148,25 @@ folder: those files always come from upstream. To change one, either add an entr
   file's line endings back.
 - **Upstream stubs.** Some EUI XML files are deliberate placeholders or contain duplicate attributes
   that the game tolerates. The XML check therefore only parses files this project authors.
-- **Text loading.** This project loads its text through the DLC package's `<TextData>` entries. The
-  previous pack loaded the same files through a mod's `UpdateDatabase` action. If a future game build
-  ever shows raw `TXT_KEY_` values for the EUI options or for InfoAddict, move the text files into a
-  small mod inside the EUI DLC and load them with `UpdateDatabase` instead.
+- **The EUI skin stays untouched.** Everything Community Patch aware lives in `Mods\CP-EUI`, and the
+  build fails if a `UI_bc1` file differs from upstream without a patch entry. A file copied over the
+  skin instead (for example a library or a screen) also loads in the front-end screens, where the
+  game does not exist yet, and breaks them. Keep the direction: EUI skin for the normal interface,
+  `Mods\CP-EUI` for the in-game overrides.
+- **Text loading.** This game build does not load text from a hand-made DLC package: `<TextData>` entries, a `<Gameplay><GameData>` file and an `Override` folder are ignored, and a mod that lives inside a DLC does not run its database actions either. Probed on build 1.0.3.279 and confirmed by the working reference installer `Alpakinator/civ5vp-installer`. The one text channel the game reads in single player and multiplayer is `Documents\My Games\Sid Meier's Civilization 5\Text\`, so every string this project adds is merged into `Text\CP-EUI-InfoAddict_Text.xml` instead. If a screen shows a raw `TXT_KEY_` name, that file is missing or the game cache was not cleared after it changed.
+- **Empty text rows abort the file.** The game's text loader stops the whole file at a row whose `<Text>` is empty (`Language_en_US.Text may not be NULL`), silently dropping every later string. `TextStep` therefore skips strings that are empty after trimming and de-duplicates tags case-insensitively. The build's check that every key a screen looks up is present catches the class, but when adding a text source, verify no empty values sneak in.
 - **Package priorities.** `EUI_2.Civ5Pkg` is patched from priority 250 to 350. The community CP
   multiplayer modpack is a DLC at priority 300 that ships its own copies of the vanilla `InGame`,
   `CityView`, `LeaderHeadRoot`, `MapGenerator` and `MiniMapPanel` screens; without the bump, the
-  modpack's city view, leader screen and minimap replace EUI's in multiplayer. `CPEUI.Civ5Pkg` is at
-  360 so it still loads after EUI. Keep those numbers in this order when changing packages.
+  modpack's city view, leader screen and minimap replace EUI's in multiplayer. `CPEUI.Civ5Pkg` keeps
+  priority 360 so its package still loads after EUI. Keep those numbers in this order when changing
+  packages.
 - **Package identifiers.** `CPEUI.Civ5Pkg` uses a GUID unique to this project. `InfoAddict.Civ5Pkg`
   mirrors the layout of a package that was confirmed to load this mod. Do not reuse another project's
   GUID; the game treats a GUID as the identity of an installed package.
+- **Mod identifiers.** The CP-EUI mod and the InfoAddict text mod keep their IDs between releases, the
+  same way the packages do. `CP-EUI.modinfo` also declares a dependency on `(1) Community Patch`, so
+  the layer stays off when the Community Patch is not installed.
 - **Game build.** CP 5.5's executable hooks are tested on game build 1.0.3.279 with DirectX 11. A
   Steam update can invalidate them until the Community Patch ships an update.
 - **Cache.** After installing or replacing the DLC folders, delete the `cache` folder in the user's

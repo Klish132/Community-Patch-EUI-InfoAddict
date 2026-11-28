@@ -1,6 +1,6 @@
-diff --git a/UI_bc1/LeaderHead/LeaderHeadRoot.lua b/UI_bc1/LeaderHead/LeaderHeadRoot.lua
---- a/UI_bc1/LeaderHead/LeaderHeadRoot.lua
-+++ b/UI_bc1/LeaderHead/LeaderHeadRoot.lua
+diff --git a/UI_bc1/Mods/CP-EUI/LUA/LeaderHeadRoot.lua b/UI_bc1/Mods/CP-EUI/LUA/LeaderHeadRoot.lua
+--- a/UI_bc1/Mods/CP-EUI/LUA/LeaderHeadRoot.lua
++++ b/UI_bc1/Mods/CP-EUI/LUA/LeaderHeadRoot.lua
 @@ -762,3 +762,35 @@
  end
  

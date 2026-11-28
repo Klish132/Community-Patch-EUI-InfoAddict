@@ -1,6 +1,6 @@
-diff --git a/UI_bc1/TopPanel/TopPanel.lua b/UI_bc1/TopPanel/TopPanel.lua
---- a/UI_bc1/TopPanel/TopPanel.lua
-+++ b/UI_bc1/TopPanel/TopPanel.lua
+diff --git a/UI_bc1/Mods/CP-EUI/ImprovedTopPanel/TopPanel.lua b/UI_bc1/Mods/CP-EUI/ImprovedTopPanel/TopPanel.lua
+--- a/UI_bc1/Mods/CP-EUI/ImprovedTopPanel/TopPanel.lua
++++ b/UI_bc1/Mods/CP-EUI/ImprovedTopPanel/TopPanel.lua
 @@ -260,6 +260,167 @@
  end
  

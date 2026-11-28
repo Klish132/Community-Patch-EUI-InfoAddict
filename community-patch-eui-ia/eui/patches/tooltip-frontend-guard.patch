@@ -1,0 +1,21 @@
+diff --git a/UI_bc1/Mods/CP-EUI/LUA/EUI_tooltip_library.lua b/UI_bc1/Mods/CP-EUI/LUA/EUI_tooltip_library.lua
+--- a/UI_bc1/Mods/CP-EUI/LUA/EUI_tooltip_library.lua
++++ b/UI_bc1/Mods/CP-EUI/LUA/EUI_tooltip_library.lua
+@@ -69,7 +69,16 @@
+ 
+ local S = string.format
+ 
+-local g_deal = UI.GetScratchDeal()
++-- Front-end screens (load menu, game setup, civilization select) load this library
++-- before a game exists. UI.GetScratchDeal() needs a running game, so it is only
++-- asked for one when there is a game; the trade helpers further down are in-game only.
++local g_deal
++if Game then
++	local bOk, deal = pcall( UI.GetScratchDeal )
++	if bOk then
++		g_deal = deal
++	end
++end
+ local g_dealDuration = Game and Game.GetDealDuration()
+ 
+ local g_isScienceEnabled = not Game or not Game.IsOption(GameOptionTypes.GAMEOPTION_NO_SCIENCE)

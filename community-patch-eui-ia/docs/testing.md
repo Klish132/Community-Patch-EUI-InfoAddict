@@ -1,4 +1,4 @@
-# Testing
+﻿# Testing
 
 What to check before publishing a release. The build already proves that the files are complete and that every Lua file compiles; the checks here prove that the game agrees.
 
@@ -6,7 +6,7 @@ Run the sessions in this order. Session A catches almost everything; session B p
 
 ## Before every session
 
-1. Install the current build with [the install guide](install.md), or replace both DLC folders in `Assets\DLC`.
+1. Install the current build with [the install guide](install.md), or replace both DLC folders in `Assets\DLC` and copy `Text\CP-EUI-InfoAddict_Text.xml` into `Documents\My Games\Sid Meier's Civilization 5\Text`.
 2. Delete the `cache` folder in `Documents\My Games\Sid Meier's Civilization 5`.
 
 ## Session A - single player, both DLC folders
@@ -15,13 +15,18 @@ Start Civilization V in DirectX 11, enable only `(1) Community Patch` in `MODS`,
 game.
 
 - [ ] The game reaches the main menu and starts a new game without a crash or an error dialog.
+- [ ] The simplified single player game setup screen shows its option labels and icons. Empty rows or
+      missing icons mean the CP-EUI mod loaded too early or a front-end screen failed.
 - [ ] No `Unable to load texture` alert appears.
 - [ ] The EUI interface is visible.
+- [ ] No screen shows a raw `TXT_KEY_` name. In particular: the top panel gold label, the happiness
+      line in the city view, the EUI options check boxes and every InfoAddict window.
 - [ ] Opening a city shows the EUI city view, and the production list works.
-- [ ] The tech tree opens.
+- [ ] The tech tree opens, and each technology shows the icons of the units, buildings and effects it
+      unlocks.
 - [ ] The Worker Planner button exists and its entries show the `DC45_WorkerPlanner` icon.
 - [ ] The information drop down (the scroll button under the turn counter) contains **InfoAddict**
-      with its own icon, and opening it shows the historical graphs screen.
+      with its own icon, and opening it shows the historical graphs screen with readable text.
 - [ ] The Force Resync button is not visible in single player.
 - [ ] `Lua.log` has no `Lua Error`, no `attempt to index`, and no traceback from a file in `UI_bc1`.
 - [ ] `Database.log` has no `Database Error` lines.

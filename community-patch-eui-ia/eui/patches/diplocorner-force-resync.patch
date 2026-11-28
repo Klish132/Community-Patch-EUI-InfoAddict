@@ -1,6 +1,6 @@
-diff --git a/UI_bc1/CPEUI/DiploCorner.lua b/UI_bc1/CPEUI/DiploCorner.lua
---- a/UI_bc1/CPEUI/DiploCorner.lua
-+++ b/UI_bc1/CPEUI/DiploCorner.lua
+diff --git a/UI_bc1/Mods/CP-EUI/LUA/DiploCorner.lua b/UI_bc1/Mods/CP-EUI/LUA/DiploCorner.lua
+--- a/UI_bc1/Mods/CP-EUI/LUA/DiploCorner.lua
++++ b/UI_bc1/Mods/CP-EUI/LUA/DiploCorner.lua
 @@ -547,18 +547,36 @@
  	local bOk, sReason = Exe.TryScheduleResync();
  	if not bOk then

@@ -2,18 +2,24 @@
 <!--
   Community Patch support for Enhanced User Interface.
 
-  This package is new. It does not replace EUI's own packages: it adds one folder of its
-  own (CPEUI) with the screens this project adds or patches, and the text files the
-  Community Patch only layer needs. Loading happens after EUI's Expansion2 package
-  (patched to priority 350), so nothing here can be shadowed by it.
+  This package activates the CP-EUI mod in Mods/CP-EUI. The game loads mod user
+  interface after DLC user interface, so the CP-aware screens in that mod replace
+  EUI's own screens while the game runs, without modifying a single EUI file; the
+  EUI package itself keeps loading its own screens and libraries, which the front-end
+  screens need. It is also the only way this layer's text can load: DLC packages
+  cannot bring text in this game build, activated mods can.
 
   The GUID is unique to this project and stable between releases. Keep it unchanged:
   the game identifies an installed package by its GUID.
+  Priority 360 puts this package above EUI's Expansion2 package (350) and above the
+  community CP multiplayer modpack (300) in the load order.
 -->
 <Civ5Package>
 	<GUID>{8e4c1d92-3b7a-4f58-9c21-6d0e5a2f7c13}</GUID>
+	<SteamApp>235580</SteamApp>
 	<Version>1</Version>
 	<Priority>360</Priority>
+	<Key>bf6d34a0074b7ad4b1d1716475f7f7fe</Key>
 	<PTags>
 		<Tag>Version</Tag>
 	</PTags>
@@ -21,17 +27,12 @@
 		<Value language="en_US">Community Patch UI for EUI</Value>
 	</Name>
 	<Description>
-		<Value language="en_US">Community Patch support for Enhanced User Interface: the Community Patch screens, the Force Resync button and the text a Community Patch only game needs.</Value>
+		<Value language="en_US">Community Patch support for Enhanced User Interface: the Community Patch screens, the Force Resync button, the InfoAddict drop-down entry and the text a Community Patch only game needs. The screen layer is the CP-EUI mod that this package activates.</Value>
 	</Description>
 
 	<UISkin name="Expansion2Primary" set="Expansion2" platform="Common">
-		<Skin>
-			<Directory>CPEUI</Directory>
-		</Skin>
+		<GameplaySkin>
+			<Directory>Mods</Directory>
+		</GameplaySkin>
 	</UISkin>
-
-	<TextData>Text/EUI_text_en_us.xml</TextData>
-	<TextData>Text/NeededText.xml</TextData>
-	<TextData>Text/ImprovedTopPanel_Text.xml</TextData>
-	<TextData>Text/CPEUI_vp_keys.xml</TextData>
 </Civ5Package>

@@ -11,6 +11,21 @@ internal static class Checks
 {
     private sealed record Marker(string File, string Text, string Description);
 
+    /// <summary>Files of the EUI skin this project patches; they are allowed to differ from upstream.</summary>
+    private static readonly string[] PatchedSkinFiles =
+    {
+        "EUI_2.Civ5Pkg",
+        "Options/OptionsMenu.lua",
+        "GameSetup/LoadScreen.lua",
+    };
+
+    /// <summary>Files this project adds to the EUI skin tree, on top of what upstream has.</summary>
+    private static readonly string[] AddedSkinFiles =
+    {
+        "CPEUI.Civ5Pkg",
+        "Core/Highlights.xml",
+    };
+
     public static void Run(BuildContext context)
     {
         context.Step("Checking the assembled packages");
@@ -18,13 +33,17 @@ internal static class Checks
         var problems = new List<string>();
         var euiFiles = FilesUnder(context.EuiDlcRoot);
         var infoAddictFiles = FilesUnder(context.InfoAddictDlcRoot);
+        var textFiles = FilesUnder(context.TextOutRoot);
 
         CheckPackages(context, problems);
-        CheckAuthoredXml(context, problems, euiFiles);
-        CheckZeroBytes(problems, euiFiles.Concat(infoAddictFiles));
-        CheckDuplicates(problems, context.EuiDlcRoot);
+        CheckAuthoredXml(context, problems);
+        CheckZeroBytes(problems, euiFiles.Concat(infoAddictFiles).Concat(textFiles));
+        CheckEuiSkin(context, problems);
+        CheckGeneratedModInfo(context, problems, context.EuiModRoot, ModInfoStep.EuiModInfoFileName, requireTextUpdates: true);
+        CheckGeneratedModInfo(context, problems, context.InfoAddictTextModRoot, ModInfoStep.InfoAddictTextModInfoFileName, requireTextUpdates: true);
         CheckMarkers(context, problems);
-        CheckInfoAddictModinfo(context, problems);
+        CheckInfoAddict(context, problems);
+        CheckTextFile(context, problems);
 
         var luaFiles = euiFiles.Concat(infoAddictFiles)
             .Where(file => file.EndsWith(".lua", StringComparison.OrdinalIgnoreCase))
@@ -92,36 +111,43 @@ internal static class Checks
                 }
             }
 
-            foreach (var element in document.Descendants("TextData"))
+            // The CP-EUI package activates the mod through a GameplaySkin; a Skin directory would
+            // also load the mod files in the front end, where their libraries are not needed.
+            if (Path.GetFileName(package) == "CPEUI.Civ5Pkg")
             {
-                var file = Path.Combine(packageFolder, element.Value.Trim());
-                if (!File.Exists(file))
+                if (!document.Descendants("GameplaySkin").Elements("Directory").Any(element => element.Value.Trim() == "Mods"))
                 {
-                    problems.Add($"{Relative(context, package)}: text file '{element.Value.Trim()}' does not exist.");
+                    problems.Add("CPEUI.Civ5Pkg: no GameplaySkin directory 'Mods', so nothing would activate the CP-EUI mod.");
+                }
+
+                if (document.Descendants("Skin").Any())
+                {
+                    problems.Add("CPEUI.Civ5Pkg: a plain Skin directory is declared; its files would also load in the front end.");
                 }
             }
         }
     }
 
     /// <summary>
-    /// Parses the XML this project authors, such as the package files and the text files.
-    /// Upstream EUI and (3a) files are not parsed: several of them are deliberate stubs or contain
-    /// repeated attributes that the game tolerates, and they are byte-identical to their source.
+    /// Parses the XML this project authors: the package files, the generated modinfo files and the
+    /// text and style sheets this project writes. Upstream EUI, (3a) and InfoAddict files are not
+    /// parsed: some are deliberate stubs or carry repeated attributes that the game tolerates.
     /// </summary>
-    private static void CheckAuthoredXml(BuildContext context, List<string> problems, List<string> files)
+    private static void CheckAuthoredXml(BuildContext context, List<string> problems)
     {
-        var textFolder = Path.Combine(context.EuiDlcRoot, "Text");
-        var addedFolder = Path.Combine(context.EuiDlcRoot, "CPEUI") + Path.DirectorySeparatorChar;
+        var authored = new List<string>();
+        authored.AddRange(Directory.EnumerateFiles(context.EuiDlcRoot, "*.Civ5Pkg", SearchOption.TopDirectoryOnly));
+        authored.AddRange(Directory.EnumerateFiles(context.InfoAddictDlcRoot, "*.Civ5Pkg", SearchOption.TopDirectoryOnly));
+        authored.Add(Path.Combine(context.EuiModRoot, "Text", "CPEUI_vp_keys.xml"));
+        authored.Add(Path.Combine(context.EuiDlcRoot, "Core", "Highlights.xml"));
+        authored.AddRange(Directory.EnumerateFiles(context.EuiModRoot, "*.modinfo", SearchOption.TopDirectoryOnly));
+        authored.AddRange(Directory.EnumerateFiles(context.InfoAddictTextModRoot, "*.modinfo", SearchOption.TopDirectoryOnly));
 
-        foreach (var file in files)
+        foreach (var file in authored)
         {
-            var isPackage = file.EndsWith(".Civ5Pkg", StringComparison.OrdinalIgnoreCase);
-            var isAddedXml = file.StartsWith(addedFolder, StringComparison.OrdinalIgnoreCase)
-                             && file.EndsWith(".xml", StringComparison.OrdinalIgnoreCase);
-            var isText = string.Equals(Path.GetDirectoryName(file), textFolder, StringComparison.OrdinalIgnoreCase)
-                         && file.EndsWith(".xml", StringComparison.OrdinalIgnoreCase);
-            if (!isPackage && !isAddedXml && !isText)
+            if (!File.Exists(file))
             {
+                problems.Add($"Expected authored XML file is missing: {Relative(context, file)}");
                 continue;
             }
 
@@ -147,28 +173,150 @@ internal static class Checks
         }
     }
 
-    private static void CheckDuplicates(List<string> problems, string euiRoot)
+    /// <summary>
+    /// The EUI skin must stay the EUI skin: only the files this project deliberately patches or adds
+    /// may differ from the upstream download. That is what keeps EUI's front-end screens and
+    /// libraries loading their own code instead of the mod's in-game variants.
+    /// </summary>
+    private static void CheckEuiSkin(BuildContext context, List<string> problems)
     {
-        var added = Path.Combine(euiRoot, "CPEUI");
-        if (!Directory.Exists(added))
+        var upstream = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var file in Directory.EnumerateFiles(context.UiBc1SourceRoot, "*", SearchOption.AllDirectories))
         {
-            problems.Add("The CPEUI folder was not written into the EUI package.");
+            var relative = Path.GetRelativePath(context.UiBc1SourceRoot, file).Replace(Path.DirectorySeparatorChar, '/');
+            upstream[relative] = file;
+        }
+
+        var patched = new HashSet<string>(PatchedSkinFiles, StringComparer.OrdinalIgnoreCase);
+        foreach (var (relative, source) in upstream)
+        {
+            var built = Path.Combine(context.EuiDlcRoot, relative.Replace('/', Path.DirectorySeparatorChar));
+            if (!File.Exists(built))
+            {
+                problems.Add($"UI_bc1/{relative}: missing from the EUI skin.");
+                continue;
+            }
+
+            if (!patched.Contains(relative) && !SameBytes(source, built))
+            {
+                problems.Add($"UI_bc1/{relative}: differs from upstream EUI but nothing in patches.json patches it.");
+            }
+        }
+
+        var added = new HashSet<string>(AddedSkinFiles, StringComparer.OrdinalIgnoreCase);
+        foreach (var file in FilesUnder(context.EuiDlcRoot))
+        {
+            var relative = Path.GetRelativePath(context.EuiDlcRoot, file).Replace(Path.DirectorySeparatorChar, '/');
+            if (relative.StartsWith("Mods/", StringComparison.OrdinalIgnoreCase))
+            {
+                continue;
+            }
+
+            if (!upstream.ContainsKey(relative) && !added.Contains(relative))
+            {
+                problems.Add($"UI_bc1/{relative}: not part of upstream EUI and not a known addition.");
+            }
+        }
+
+        foreach (var removed in new[] { "LUA", "ImprovedTopPanel", "ImprovedTechTree" })
+        {
+            if (Directory.Exists(Path.Combine(context.EuiDlcRoot, removed)))
+            {
+                problems.Add($"UI_bc1/{removed}: the (3a) files belong in Mods/CP-EUI, not in the EUI skin.");
+            }
+        }
+
+        var skinLibrary = Path.Combine(context.EuiDlcRoot, "Core", "EUI_tooltip_library.lua");
+        if (File.Exists(skinLibrary) && !File.ReadAllText(skinLibrary).Contains("PushScratchDeal", StringComparison.Ordinal))
+        {
+            problems.Add("UI_bc1/Core/EUI_tooltip_library.lua is not the upstream EUI library; the mod's in-game copy belongs in Mods/CP-EUI.");
+        }
+    }
+
+    /// <summary>
+    /// Checks a generated modinfo against the folder it describes: every listed file exists with the
+    /// listed md5, every file in the folder is listed, and every text file is loaded by an action.
+    /// </summary>
+    private static void CheckGeneratedModInfo(BuildContext context, List<string> problems, string modRoot, string modInfoName, bool requireTextUpdates)
+    {
+        var modinfo = Path.Combine(modRoot, modInfoName);
+        if (!File.Exists(modinfo))
+        {
+            problems.Add($"Missing generated modinfo: {Relative(context, modinfo)}");
             return;
         }
 
-        var others = new HashSet<string>(
-            FilesUnder(euiRoot)
-                .Where(file => !file.StartsWith(added + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase))
-                .Select(Path.GetFileName)
-                .Where(name => name is not null)!,
+        XDocument document;
+        try
+        {
+            document = XDocument.Load(modinfo);
+        }
+        catch (Exception exception)
+        {
+            problems.Add($"{Relative(context, modinfo)}: {exception.Message}");
+            return;
+        }
+
+        var listed = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        var updates = new HashSet<string>(
+            document.Descendants("UpdateDatabase").Select(element => element.Value.Trim()),
             StringComparer.OrdinalIgnoreCase);
 
-        foreach (var file in FilesUnder(added))
+        var files = document.Descendants("File").ToList();
+        if (files.Count == 0)
         {
-            var name = Path.GetFileName(file);
-            if (others.Contains(name))
+            problems.Add($"{Relative(context, modinfo)} lists no files.");
+            return;
+        }
+
+        foreach (var element in files)
+        {
+            var relative = element.Value.Trim();
+            var import = (string?)element.Attribute("import") ?? "0";
+            var expected = (string?)element.Attribute("md5");
+            var path = Path.Combine(modRoot, relative.Replace('/', Path.DirectorySeparatorChar));
+            listed.Add(relative);
+
+            if (!File.Exists(path))
             {
-                problems.Add($"CPEUI/{name} would duplicate a file that already exists in the EUI package.");
+                problems.Add($"{Relative(context, modinfo)}: file '{relative}' is missing.");
+                continue;
+            }
+
+            if (expected is not null)
+            {
+                var actual = Md5Upper(path);
+                if (!string.Equals(actual, expected, StringComparison.OrdinalIgnoreCase))
+                {
+                    problems.Add($"{Relative(context, modinfo)}: '{relative}' does not match its md5.");
+                }
+            }
+
+            if (import == "0" && requireTextUpdates && !updates.Contains(relative))
+            {
+                problems.Add($"{Relative(context, modinfo)}: '{relative}' is a database file but no UpdateDatabase action loads it.");
+            }
+        }
+
+        foreach (var file in FilesUnder(modRoot))
+        {
+            var relative = Path.GetRelativePath(modRoot, file).Replace(Path.DirectorySeparatorChar, '/');
+            if (string.Equals(relative, modInfoName, StringComparison.OrdinalIgnoreCase))
+            {
+                continue;
+            }
+
+            if (!listed.Contains(relative))
+            {
+                problems.Add($"{Relative(context, modinfo)}: the folder has '{relative}' but the modinfo does not list it.");
+            }
+        }
+
+        foreach (var update in updates)
+        {
+            if (!listed.Contains(update))
+            {
+                problems.Add($"{Relative(context, modinfo)}: UpdateDatabase loads '{update}', which is not listed as a file.");
             }
         }
     }
@@ -177,18 +325,22 @@ internal static class Checks
     {
         var markers = new[]
         {
-            new Marker("CPEUI/DiploCorner.lua", "Exe.TryScheduleResync", "Force Resync scheduler call"),
-            new Marker("CPEUI/DiploCorner.lua", "Exe.CanScheduleResync", "Force Resync availability check"),
-            new Marker("NotificationPanel/DiploCorner.xml", "ForceResyncButton", "Force Resync button control"),
-            new Marker("TopPanel/TopPanel.lua", "CPEUI_HappinessText", "CP-only happiness display"),
-            new Marker("TopPanel/TopPanel.lua", "BALANCE_VP", "Vox Populi / CP switch"),
-            new Marker("LeaderHead/LeaderHeadRoot.lua", "InfoAddictInit", "InfoAddict start hook"),
+            new Marker("Mods/CP-EUI/LUA/DiploCorner.lua", "Exe.TryScheduleResync", "Force Resync scheduler call"),
+            new Marker("Mods/CP-EUI/LUA/DiploCorner.lua", "Exe.CanScheduleResync", "Force Resync availability check"),
+            new Marker("Mods/CP-EUI/LUA/DiploCorner.xml", "ForceResyncButton", "Force Resync button control"),
+            new Marker("Mods/CP-EUI/ImprovedTopPanel/TopPanel.lua", "CPEUI_HappinessText", "CP-only happiness display"),
+            new Marker("Mods/CP-EUI/ImprovedTopPanel/TopPanel.lua", "BALANCE_VP", "Vox Populi / CP switch"),
+            new Marker("Mods/CP-EUI/LUA/LeaderHeadRoot.lua", "InfoAddictInit", "InfoAddict start hook"),
+            new Marker("Mods/CP-EUI/LUA/EUI_tooltip_library.lua", "pcall( UI.GetScratchDeal )", "front-end guard for the scratch deal"),
             new Marker("Options/OptionsMenu.lua", "ZMP_ApplyEuiOptionLabels", "EUI option labels"),
             new Marker("GameSetup/LoadScreen.lua", "MapModData = nil", "MapModData reset"),
             new Marker("Core/Highlights.xml", "<Highlights", "highlight styles"),
-            new Marker("Text/CPEUI_vp_keys.xml", "Language_en_US", "fallback text keys"),
+            new Marker("Mods/CP-EUI/Text/CPEUI_vp_keys.xml", "Language_en_US", "fallback text keys"),
             new Marker("EUI_2.Civ5Pkg", "<Priority>350</Priority>", "EUI priority above the multiplayer modpack"),
             new Marker("CPEUI.Civ5Pkg", "<Priority>360</Priority>", "project package priority above EUI"),
+            new Marker("CPEUI.Civ5Pkg", "<GameplaySkin>", "the package activates the CP-EUI mod"),
+            new Marker("Mods/CP-EUI/CPEUI.modinfo", "<UpdateDatabase>", "the mod loads its text at game start"),
+            new Marker("Mods/CP-EUI/CPEUI.modinfo", "Text/CPEUI_vp_keys.xml", "fallback text keys are loaded"),
         };
 
         foreach (var marker in markers)
@@ -206,7 +358,7 @@ internal static class Checks
             }
         }
 
-        foreach (var file in FilesUnder(context.EuiDlcRoot))
+        foreach (var file in FilesUnder(context.EuiDlcRoot).Concat(FilesUnder(context.InfoAddictDlcRoot)))
         {
             if (File.ReadAllText(file).Contains("RevealStartingArea", StringComparison.Ordinal))
             {
@@ -215,55 +367,134 @@ internal static class Checks
         }
     }
 
-    private static void CheckInfoAddictModinfo(BuildContext context, List<string> problems)
+    /// <summary>
+    /// The Documents\Text file is the only text channel this game build reads for a hand-made DLC, so a
+    /// build without it would show raw TXT_KEY_ names everywhere. Check that it exists, parses and
+    /// carries the keys the screens look up.
+    /// </summary>
+    private static void CheckTextFile(BuildContext context, List<string> problems)
     {
-        var modRoot = Path.Combine(context.InfoAddictDlcRoot, "Mods", "InfoAddict (v 22)");
-        var modinfo = Path.Combine(modRoot, "InfoAddict (v 22).modinfo");
-        if (!File.Exists(modinfo))
+        var path = Path.Combine(context.TextOutRoot, TextStep.TextFileName);
+        if (!File.Exists(path))
         {
-            problems.Add("The InfoAddict DLC has no modinfo file.");
+            problems.Add($"Missing {TextStep.TextFileName} in the Text folder output.");
             return;
         }
 
         XDocument document;
         try
         {
-            document = XDocument.Load(modinfo);
+            document = XDocument.Load(path);
+        }
+        catch (Exception exception)
+        {
+            problems.Add($"{Relative(context, path)}: {exception.Message}");
+            return;
+        }
+
+        var english = document.Root?.Elements().FirstOrDefault(element => element.Name.LocalName == "Language_en_US");
+        if (english is null)
+        {
+            problems.Add($"{TextStep.TextFileName}: no Language_en_US section.");
+            return;
+        }
+
+        var tags = new HashSet<string>(
+            english.Elements().Select(element => (string?)element.Attribute("Tag") ?? string.Empty),
+            StringComparer.Ordinal);
+        foreach (var key in TextStep.RequiredKeys)
+        {
+            if (!tags.Contains(key))
+            {
+                problems.Add($"{TextStep.TextFileName}: missing '{key}'.");
+            }
+        }
+
+        if (tags.Count < 500)
+        {
+            problems.Add($"{TextStep.TextFileName}: only {tags.Count} English strings; the sources did not all load.");
+        }
+    }
+
+    private static void CheckInfoAddict(BuildContext context, List<string> problems)
+    {
+        var sourceRoot = Path.Combine(context.InfoAddictSourceRoot, "Mods", "InfoAddict (v 22)");
+        var builtRoot = context.InfoAddictModRoot;
+        var modinfo = Path.Combine(builtRoot, "InfoAddict (v 22).modinfo");
+        if (!File.Exists(modinfo))
+        {
+            problems.Add("The InfoAddict DLC has no modinfo file.");
+            return;
+        }
+
+        try
+        {
+            var document = XDocument.Load(modinfo);
+            var files = document.Descendants("File").ToList();
+            if (files.Count == 0)
+            {
+                problems.Add("InfoAddict modinfo lists no files.");
+            }
+
+            foreach (var element in files)
+            {
+                var relative = element.Value.Trim();
+                var path = Path.Combine(builtRoot, relative.Replace('/', Path.DirectorySeparatorChar));
+                if (!File.Exists(path))
+                {
+                    problems.Add($"InfoAddict: file '{relative}' from its modinfo is missing.");
+                }
+            }
         }
         catch (Exception exception)
         {
             problems.Add($"InfoAddict modinfo: {exception.Message}");
-            return;
         }
 
-        var files = document.Descendants("File").ToList();
-        foreach (var element in files)
+        // InfoAddict must ship byte-identical to its download; only the packaging around it is ours.
+        var sourceFiles = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var file in Directory.EnumerateFiles(sourceRoot, "*", SearchOption.AllDirectories))
         {
-            var expected = (string?)element.Attribute("md5");
-            var relative = element.Value.Trim();
-            var path = Path.Combine(modRoot, relative.Replace('/', Path.DirectorySeparatorChar));
-            if (!File.Exists(path))
-            {
-                problems.Add($"InfoAddict: file '{relative}' from its modinfo is missing.");
-                continue;
-            }
-
-            if (expected is null)
-            {
-                continue;
-            }
-
-            using var stream = File.OpenRead(path);
-            var actual = Convert.ToHexString(MD5.HashData(stream));
-            if (!string.Equals(actual, expected, StringComparison.OrdinalIgnoreCase))
-            {
-                problems.Add($"InfoAddict: '{relative}' does not match the md5 in its modinfo (the game checks this).");
-            }
+            sourceFiles[Path.GetRelativePath(sourceRoot, file).Replace(Path.DirectorySeparatorChar, '/')] = file;
         }
 
-        if (files.Count == 0)
+        var builtFiles = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var file in FilesUnder(builtRoot))
         {
-            problems.Add("InfoAddict modinfo lists no files.");
+            builtFiles[Path.GetRelativePath(builtRoot, file).Replace(Path.DirectorySeparatorChar, '/')] = file;
         }
+
+        foreach (var (relative, source) in sourceFiles)
+        {
+            if (!builtFiles.TryGetValue(relative, out var built))
+            {
+                problems.Add($"InfoAddict: '{relative}' is missing from the DLC.");
+            }
+            else if (!SameBytes(source, built))
+            {
+                problems.Add($"InfoAddict: '{relative}' is not byte-identical to the mod download.");
+            }
+        }
+
+        if (builtFiles.Count != sourceFiles.Count)
+        {
+            problems.Add("InfoAddict: the DLC folder does not match the mod download file list.");
+        }
+    }
+
+    private static bool SameBytes(string left, string right)
+    {
+        if (new FileInfo(left).Length != new FileInfo(right).Length)
+        {
+            return false;
+        }
+
+        return File.ReadAllBytes(left).AsSpan().SequenceEqual(File.ReadAllBytes(right));
+    }
+
+    private static string Md5Upper(string path)
+    {
+        using var stream = File.OpenRead(path);
+        return Convert.ToHexString(MD5.HashData(stream));
     }
 }
