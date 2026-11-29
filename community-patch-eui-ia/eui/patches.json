@@ -45,6 +45,22 @@
       "comment": "The (3a) library asks the game for a scratch trade deal while it is being loaded. Mod user interface also loads in the front-end screens, where no game exists yet, so the call fails and takes the whole library (and the import chain that includes it) with it. The guard only asks for a deal when there is a game; the trade helpers that use it are in-game only."
     },
     {
+      "id": "cityview-cp-happiness",
+      "source": "3a",
+      "path": "LUA/CityView.lua",
+      "dest": "Mods/CP-EUI/LUA/CityView.lua",
+      "patch": "cityview-cp-happiness.patch",
+      "comment": "Hides the Vox Populi happiness and unhappiness rows in the city view when BALANCE_VP is off, the way the Community Patch's own CityView does. Without this the Community Patch only game shows local numbers from the Vox Populi branch of the shared DLL, which do not feed its happiness total."
+    },
+    {
+      "id": "citybanner-cp-happiness",
+      "source": "3a",
+      "path": "LUA/CityBannerManager.lua",
+      "dest": "Mods/CP-EUI/LUA/CityBannerManager.lua",
+      "patch": "citybanner-cp-happiness.patch",
+      "comment": "Hides the Vox Populi happiness icon on city banners, and the potential unhappiness line it adds to the growth tooltip, when BALANCE_VP is off."
+    },
+    {
       "id": "eui-option-labels",
       "source": "uibc1",
       "path": "Options/OptionsMenu.lua",

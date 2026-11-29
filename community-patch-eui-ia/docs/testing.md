@@ -18,8 +18,9 @@ game.
 - [ ] The simplified single player game setup screen shows its option labels and icons. Empty rows or missing icons mean the CP-EUI mod loaded too early or a front-end screen failed.
 - [ ] No `Unable to load texture` alert appears.
 - [ ] The EUI interface is visible.
-- [ ] No screen shows a raw `TXT_KEY_` name. In particular: the top panel gold label, the happiness line in the city view, the EUI options check boxes and every InfoAddict window.
+- [ ] No screen shows a raw `TXT_KEY_` name. In particular: the top panel gold label, the EUI options check boxes and every InfoAddict window.
 - [ ] Opening a city shows the EUI city view, and the production list works.
+- [ ] The city view shows no Happiness or Unhappiness rows, and no city banner has a happiness icon (both belong to Vox Populi).
 - [ ] The tech tree opens, and each technology shows the icons of the units, buildings and effects it unlocks.
 - [ ] Opening the trade screen with another leader works: no error dialog about map trading, and no World Map entry in the trade list.
 - [ ] The Worker Planner button exists and its entries show the `DC45_WorkerPlanner` icon.

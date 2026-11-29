@@ -348,6 +348,8 @@ internal static class Checks
             new Marker("Mods/CP-EUI/LUA/DiploCorner.xml", "ForceResyncButton", "Force Resync button control"),
             new Marker("Mods/CP-EUI/ImprovedTopPanel/TopPanel.lua", "CPEUI_HappinessText", "CP-only happiness display"),
             new Marker("Mods/CP-EUI/ImprovedTopPanel/TopPanel.lua", "BALANCE_VP", "Vox Populi / CP switch"),
+            new Marker("Mods/CP-EUI/LUA/CityView.lua", "not MOD_BALANCE_VP", "Community Patch only city view hides the Vox Populi happiness rows"),
+            new Marker("Mods/CP-EUI/LUA/CityBannerManager.lua", "if MOD_BALANCE_VP then", "Community Patch only city banners hide the Vox Populi happiness icon"),
             new Marker("Mods/CP-EUI/LUA/LeaderHeadRoot.lua", "InfoAddictInit", "InfoAddict start hook"),
             new Marker("Mods/CP-EUI/LUA/EUI_tooltip_library.lua", "pcall( UI.GetScratchDeal )", "front-end guard for the scratch deal"),
             new Marker("Mods/CP-EUI/LUA/InfoTooltipInclude.lua", "GetBorderGrowthTooltip", "Community Patch tooltip functions the city view calls"),
