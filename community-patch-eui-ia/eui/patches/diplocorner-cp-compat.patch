@@ -1,7 +1,20 @@
 diff --git a/UI_bc1/Mods/CP-EUI/LUA/DiploCorner.lua b/UI_bc1/Mods/CP-EUI/LUA/DiploCorner.lua
 --- a/UI_bc1/Mods/CP-EUI/LUA/DiploCorner.lua
 +++ b/UI_bc1/Mods/CP-EUI/LUA/DiploCorner.lua
-@@ -547,18 +547,36 @@
+@@ -474,8 +474,10 @@ function DoUpdateEspionageButton()
+ 		Controls.UnassignedSpiesLabel:SetHide(true);
+ 	end
+ 
+-	strToolTip = strToolTip .. "[NEWLINE][NEWLINE]";
+-	strToolTip = strToolTip .. Locale.ConvertTextKey("TXT_KEY_SPY_POINTS_TT", pLocalPlayer:GetSpyPoints(false), Game.GetSpyThreshold(), pLocalPlayer:GetSpyPoints(true));
++	if Game.IsCustomModOption("BALANCE_SPY_POINTS") then
++		strToolTip = strToolTip .. "[NEWLINE][NEWLINE]";
++		strToolTip = strToolTip .. Locale.ConvertTextKey("TXT_KEY_SPY_POINTS_TT", pLocalPlayer:GetSpyPoints(false), Game.GetSpyThreshold(), pLocalPlayer:GetSpyPoints(true));
++	end
+ 	
+ 	Controls.EspionageButton:SetToolTipString(strToolTip);
+ end
+@@ -547,18 +549,36 @@ function OnForceResyncButton()
  	local bOk, sReason = Exe.TryScheduleResync();
  	if not bOk then
  		print("Force resync refused: " .. tostring(sReason));
@@ -25,9 +38,7 @@ diff --git a/UI_bc1/Mods/CP-EUI/LUA/DiploCorner.lua b/UI_bc1/Mods/CP-EUI/LUA/Dip
 +	if bShowForceResync then
 +		Controls.ForceResyncButton:SetDisabled(false);
 +	end
- end
--GameEvents.PlayerDoTurn.Add(UpdateForceResyncButton);
--Events.MultiplayerGamePlayerUpdated.Add(UpdateForceResyncButton);
++end
 +GameEvents.PlayerDoTurn.Add( UpdateForceResyncButton );
 +if Events.MultiplayerGamePlayerUpdated then
 +	Events.MultiplayerGamePlayerUpdated.Add( UpdateForceResyncButton );
@@ -38,7 +49,18 @@ diff --git a/UI_bc1/Mods/CP-EUI/LUA/DiploCorner.lua b/UI_bc1/Mods/CP-EUI/LUA/Dip
 +	if pEvent then
 +		pEvent.Add( UpdateForceResyncButton );
 +	end
-+end
+ end
+-GameEvents.PlayerDoTurn.Add(UpdateForceResyncButton);
+-Events.MultiplayerGamePlayerUpdated.Add(UpdateForceResyncButton);
  
  -- Outside multiplayer the key is left to others. A refusal is shown only
  -- on this machine; success is announced in chat by the DLL.
+@@ -632,7 +652,7 @@ Events.GameplaySetActivePlayer.Add(OnDiploCornerActivePlayerChanged);
+ function CheckEspionageStarted()
+ 	function TestEspionageStarted()
+ 		local player = Players[Game.GetActivePlayer()];
+-		return player:GetSpyPoints(true) > 0;
++		return player:GetSpyPoints(true) > 0 or player:GetNumSpies() > 0;
+ 	end
+ 
+ 	local bEspionageStarted = TestEspionageStarted();

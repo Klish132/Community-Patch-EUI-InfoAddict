@@ -1,0 +1,125 @@
+diff --git a/UI_bc1/Mods/CP-EUI/LUA/CityView.lua b/UI_bc1/Mods/CP-EUI/LUA/CityView.lua
+--- a/UI_bc1/Mods/CP-EUI/LUA/CityView.lua
++++ b/UI_bc1/Mods/CP-EUI/LUA/CityView.lua
+@@ -10,6 +10,8 @@
+ include( "EUI_tooltips" )
+ include("InfoTooltipInclude");
+ include("CPK.lua")
++local CustomModOptionEnabled = CPK.Misc.CustomModOptionEnabled;
++local MOD_BALANCE_VP = CustomModOptionEnabled("BALANCE_VP");
+ 
+ -------------------------------
+ -- minor lua optimizations
+@@ -417,7 +419,7 @@ function( uiMsg, wParam )--, lParam )
+ 		elseif wParam == Keys.VK_RIGHT then
+ 			GotoNextCity()
+ 			return true
+-		elseif wParam == Keys.H and g_HoverBuildingID > 0 then
++		elseif MOD_BALANCE_VP and wParam == Keys.H and g_HoverBuildingID > 0 then
+ 			DoHideHoveredBuilding()
+ 			return true
+ 		end
+@@ -483,8 +485,10 @@ local function GetSpecialistYields( city, specialist )
+ 			if yieldID == YieldTypes.YIELD_CULTURE then
+ 				specialistYieldModifier = specialistYieldModifier + specialistCultureModifier
+ 			end
+-			-- Vox Populi Comparable Yields
+-			specialistYieldModifier = 100
++			-- CP-EUI: comparable yields are a Vox Populi display; keep the real modifier here
++			if MOD_BALANCE_VP then
++				specialistYieldModifier = 100
++			end
+ 			yieldTips:insertIf( specialistYield ~= 0 and specialistYield * specialistYieldModifier / 100 .. tostring(YieldIcons[yieldID]) )
+ 			--yieldTips:insertIf( specialistYield ~= 0 and specialistYield .. tostring(YieldIcons[yieldID]) )
+ 		end
+@@ -591,9 +595,9 @@ local function OrderItemTooltip( city, isDisabled, purchaseYieldID, orderID, ite
+ --				end
+ 				strToolTip = "[COLOR_WARNING_TEXT]" .. strDisabledInfo .. "[ENDCOLOR][NEWLINE][NEWLINE]"..strToolTip
+ 			elseif purchaseYieldID then -- condensedhelp
+-				if not isDisabled and orderID == OrderTypes.ORDER_CONSTRUCT and purchaseYieldID == g_yieldCurrency and IsBasic then
++				if MOD_BALANCE_VP and not isDisabled and orderID == OrderTypes.ORDER_CONSTRUCT and purchaseYieldID == g_yieldCurrency and IsBasic then
+ 					strToolTip = "[COLOR_YELLOW]"..L"TXT_KEY_CITYVIEW_PURCHASE_TT_BUILDING".."[ENDCOLOR][NEWLINE][NEWLINE]"..strToolTip
+-				elseif not isDisabled and orderID == OrderTypes.ORDER_TRAIN and purchaseYieldID == g_yieldCurrency and IsBasic then
++				elseif MOD_BALANCE_VP and not isDisabled and orderID == OrderTypes.ORDER_TRAIN and purchaseYieldID == g_yieldCurrency and IsBasic then
+ 					strToolTip = "[COLOR_YELLOW]"..L"TXT_KEY_CITYVIEW_PURCHASE_TT_UNIT".."[ENDCOLOR][NEWLINE][NEWLINE]"..strToolTip
+ 				elseif not isDisabled and purchaseYieldID == YieldTypes.YIELD_FAITH and IsBasic then
+ 					strToolTip = "[COLOR_YELLOW]"..L"TXT_KEY_CITYVIEW_PURCHASE_TT_FAITH".."[ENDCOLOR][NEWLINE][NEWLINE]"..strToolTip
+@@ -1015,7 +1019,7 @@ local function SelectionPurchase( orderID, itemID, yieldID, soundKey )
+ 				end
+ 
+ 				-- Invest in all buildings of this type in any cities queue
+-				if UI.ShiftKeyDown() then
++				if MOD_BALANCE_VP and UI.ShiftKeyDown() then
+ 					for cityX in g_activePlayer:Cities() do
+ 						if cityX ~= city and isItemInQueue(cityX, itemID) then
+ 							if cityIsCanPurchase( cityX, true, true, -1, itemID, -1, yieldID ) then
+@@ -1447,10 +1451,10 @@ end)
+ 		end
+ 
+ 		-- Vox Populi invested
+-		instance.PQinvested:SetHide( not (cashInvested and cashInvested > 0) );
++		instance.PQinvested:SetHide( not MOD_BALANCE_VP or not (cashInvested and cashInvested > 0) );
+ 
+ 		-- Vox Populi gold button
+-		if itemInfo then
++		if MOD_BALANCE_VP and itemInfo then
+ 			instance.PQGoldButton:SetHide( not goldCostPQ or not isActivePlayerCity or isCityCaptureViewingMode)
+ 			
+ 			if goldCostPQ then
+@@ -2010,10 +2014,12 @@ local function UpdateCityViewNow()
+ 			if bnw_mode then
+ 				Controls.TourismPerTurnLabel:LocalizeAndSetText( "TXT_KEY_CITYVIEW_PERTURN_TEXT", math_floor(city:GetYieldRateTimes100(YieldTypes.YIELD_TOURISM) / 100) )
+ 				-- CBP
+-				local iHappinessPerTurn = city:GetLocalHappiness();
+-				local iUnhappinessPerTurn = city:GetUnhappinessAggregated();
+-				Controls.HappinessPerTurnLabel:LocalizeAndSetText( "TXT_KEY_NET_HAPPINESS_TEXT", iHappinessPerTurn)
+-				Controls.UnhappinessPerTurnLabel:LocalizeAndSetText( "TXT_KEY_NET_UNHAPPINESS_TEXT", iUnhappinessPerTurn)
++				if MOD_BALANCE_VP then
++					local iHappinessPerTurn = city:GetLocalHappiness();
++					local iUnhappinessPerTurn = city:GetUnhappinessAggregated();
++					Controls.HappinessPerTurnLabel:LocalizeAndSetText( "TXT_KEY_NET_HAPPINESS_TEXT", iHappinessPerTurn)
++					Controls.UnhappinessPerTurnLabel:LocalizeAndSetText( "TXT_KEY_NET_UNHAPPINESS_TEXT", iUnhappinessPerTurn)
++				end
+ 				-- END
+ 				Controls.NoAutoSpecialistCheckbox2:SetCheck( isNoAutoAssignSpecialists )
+ 				Controls.NoAutoSpecialistCheckbox2:SetDisabled( g_isViewingMode )
+@@ -2025,7 +2031,7 @@ local function UpdateCityViewNow()
+ 		Controls.AutomateProduction:SetDisabled( g_isViewingMode )
+ 
+ 		-- Hidden build items: don't show unhide button when nothing hidden
+-		Controls.UnhideBuildingsButton:SetHide( city:GetNumHiddenBuildings() == 0 );
++		Controls.UnhideBuildingsButton:SetHide( not MOD_BALANCE_VP or city:GetNumHiddenBuildings() == 0 );
+ 
+ 		-------------------------------------------
+ 		-- City Banner
+@@ -2083,7 +2089,9 @@ local function UpdateCityViewNow()
+ 		TruncateString( Controls.CityNameTitleBarLabel, math_abs(Controls.NextCityButton:GetOffsetX()) * 2 - Controls.NextCityButton:GetSizeX() - size, cityName )
+ 
+ 		-- COMMUNITY PATCH
+-		Controls.CityNameTitleBarLabel:LocalizeAndSetToolTip(city:GetCityUnhappinessBreakdown(false));
++		if MOD_BALANCE_VP then
++			Controls.CityNameTitleBarLabel:LocalizeAndSetToolTip(city:GetCityUnhappinessBreakdown(false));
++		end
+ 		-- END
+ 
+ 		Controls.Defense:SetText( math_floor( city:GetStrengthValue() / 100 ) )
+@@ -2252,7 +2260,7 @@ local function UpdateCityViewNow()
+ 		local strMaintenanceTT = L( "TXT_KEY_BUILDING_MAINTENANCE_TT", city:GetTotalBaseBuildingMaintenance() )
+ 		Controls.SpecialBuildingsHeader:SetToolTipString(strMaintenanceTT)
+ 
+-		if city:IsPuppet() then
++		if city:IsPuppet() or not MOD_BALANCE_VP then
+ 			Hide(Controls.FreeSpecialistLabel, Controls.FreeSpecialistLabelSuffix)
+ 		else
+ 			local freeSpecialists = city:GetRemainingFreeSpecialists();
+@@ -2718,8 +2726,8 @@ Controls.FaithBox:SetHide( civBE_mode or not gk_mode )
+ Controls.FaithFocusButton:SetHide( civBE_mode or not gk_mode )
+ Controls.TourismBox:SetHide( not civ5bnw_mode )
+ -- CBP
+-Controls.HappinessBox:SetHide(not civ5bnw_mode);
+-Controls.UnhappinessBox:SetHide(not civ5bnw_mode);
++Controls.HappinessBox:SetHide(not civ5bnw_mode or not MOD_BALANCE_VP);
++Controls.UnhappinessBox:SetHide(not civ5bnw_mode or not MOD_BALANCE_VP);
+ 
+ -- END
+ SetupCallbacks( Controls, g_toolTips, "EUI_CityViewLeftTooltip", g_callBacks )

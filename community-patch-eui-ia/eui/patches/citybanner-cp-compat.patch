@@ -1,0 +1,110 @@
+diff --git a/UI_bc1/Mods/CP-EUI/LUA/CityBannerManager.lua b/UI_bc1/Mods/CP-EUI/LUA/CityBannerManager.lua
+--- a/UI_bc1/Mods/CP-EUI/LUA/CityBannerManager.lua
++++ b/UI_bc1/Mods/CP-EUI/LUA/CityBannerManager.lua
+@@ -6,6 +6,8 @@
+ include( "EUI_tooltips" )
+ include( "InfoTooltipInclude" )
+ 
++local MOD_BALANCE_VP = CPK.Misc.CustomModOptionEnabled("BALANCE_VP")
++
+ Events.SequenceGameInitComplete.Add(function()
+ print("Loading EUI city banners",ContextPtr,os.clock(),[[
+   ____ _ _         ____                              __  __
+@@ -409,7 +411,9 @@ local g_cityToolTips = {
+ 					.. S( " %+g[ICON_FOOD]", foodOverflowTimes100 / 100 )
+ 		end
+ 
+-		tipText = tipText .. city:getPotentialUnhappinessWithGrowth();
++		if MOD_BALANCE_VP then
++			tipText = tipText .. city:getPotentialUnhappinessWithGrowth();
++		end
+ 
+ 		return tipText
+ 	end,
+@@ -1149,16 +1153,18 @@ local function RefreshCityBannersNow()
+ 
+ 			if isActiveType then
+ 
+-				local delta = city:getHappinessDelta();
+-				if(delta <= 0) then
+-					instance.CityIsUnhappy:SetHide(false)
+-					if (delta == 0) then
+-						instance.CityIsUnhappy:SetText("[ICON_HAPPINESS_NEUTRAL]");
++				if MOD_BALANCE_VP then
++					local delta = city:getHappinessDelta();
++					if(delta <= 0) then
++						instance.CityIsUnhappy:SetHide(false)
++						if (delta == 0) then
++							instance.CityIsUnhappy:SetText("[ICON_HAPPINESS_NEUTRAL]");
++						else
++							instance.CityIsUnhappy:SetText("[ICON_HAPPINESS_3]");
++						end
+ 					else
+-						instance.CityIsUnhappy:SetText("[ICON_HAPPINESS_3]");
++						instance.CityIsUnhappy:SetHide(true)
+ 					end
+-				else
+-					instance.CityIsUnhappy:SetHide(true)
+ 				end
+ 
+ 				instance.CityBannerBGLeftHL:SetColor( backgroundColor )
+@@ -1283,11 +1289,16 @@ local function RefreshCityBannersNow()
+ 				UpdateRangeIcons( plotIndex, city, instance )
+ 				local ttText = L("TXT_KEY_UPANEL_SET_HITPOINTS_TT", iCityCurrentHP, iCityMaxHP) .. "[NEWLINE]" .. L("TXT_KEY_CITYVIEW_CITY_COMB_STRENGTH_TT")
+ 				--local ttText = ttText .. ": [ICON_RANGE_STRENGTH] " .. math_floor(city:GetStrengthValue(true) / 100)
+-				local iRange, iIndirect = city:GetBombardRange()
+-				if (iIndirect == 1) then
++				-- CP-EUI: the range and indirect-fire rows below are Vox Populi only
++				if MOD_BALANCE_VP then
++					local iRange, iIndirect = city:GetBombardRange()
++					if (iIndirect == 1) then
+ 					ttText = ttText .. ": [ICON_RANGE_STRENGTH] " .. math_floor(city:GetStrengthValue(true) / 100) .. "[NEWLINE][ICON_RANGE_STRENGTH] " .. L("TXT_KEY_COMBAT_RANGE_HEADING3_TITLE") .. ": " .. iRange .. "[NEWLINE][COLOR_POSITIVE_TEXT]" .. L("TXT_KEY_PROMOTION_INDIRECT_FIRE") .. "[ENDCOLOR]"
+-				else
++					else
+ 					ttText = ttText .. ": [ICON_RANGE_STRENGTH] " .. math_floor(city:GetStrengthValue(true) / 100) .. "[NEWLINE][ICON_RANGE_STRENGTH] " .. L("TXT_KEY_COMBAT_RANGE_HEADING3_TITLE") .. ": " .. iRange .. "[NEWLINE][COLOR_NEGATIVE_TEXT]" .. L("TXT_KEY_PROMOTION_INDIRECT_FIRE") .. "[ENDCOLOR]"
++					end
++				else
++					ttText = ttText .. ": [ICON_RANGE_STRENGTH] " .. math_floor(city:GetStrengthValue(true) / 100)
+ 				end
+ 
+ 				instance.CityStrength:SetToolTipString(ttText)
+@@ -1320,11 +1331,16 @@ local function RefreshCityBannersNow()
+ 						-- UndeadDevel: include tributing information on City Strength element
+ 						if plot:IsVisible( g_activeTeamID ) then
+ 							--ttText = ttText .. ": [ICON_RANGE_STRENGTH] " .. math_floor(city:GetStrengthValue(true) / 100)
+-							local iRange, iIndirect = city:GetBombardRange()
+-							if (iIndirect == 1) then
++							-- CP-EUI: the range and indirect-fire rows below are Vox Populi only
++							if MOD_BALANCE_VP then
++								local iRange, iIndirect = city:GetBombardRange()
++								if (iIndirect == 1) then
+ 								ttText = ttText .. ": [ICON_RANGE_STRENGTH] " .. math_floor(city:GetStrengthValue(true) / 100) .. "[NEWLINE][ICON_RANGE_STRENGTH] " .. L("TXT_KEY_COMBAT_RANGE_HEADING3_TITLE") .. ": " .. iRange .. "[NEWLINE][COLOR_POSITIVE_TEXT]" .. L("TXT_KEY_PROMOTION_INDIRECT_FIRE") .. "[ENDCOLOR]"
+-							else
++								else
+ 								ttText = ttText .. ": [ICON_RANGE_STRENGTH] " .. math_floor(city:GetStrengthValue(true) / 100) .. "[NEWLINE][ICON_RANGE_STRENGTH] " .. L("TXT_KEY_COMBAT_RANGE_HEADING3_TITLE") .. ": " .. iRange .. "[NEWLINE][COLOR_NEGATIVE_TEXT]" .. L("TXT_KEY_PROMOTION_INDIRECT_FIRE") .. "[ENDCOLOR]"
++								end
++							else
++								ttText = ttText .. ": [ICON_RANGE_STRENGTH] " .. math_floor(city:GetStrengthValue(true) / 100)
+ 							end
+ 						end
+ 
+@@ -1344,11 +1360,16 @@ local function RefreshCityBannersNow()
+ 
+ 					if plot:IsVisible( g_activeTeamID ) then
+ 						--ttText = ttText .. ": [ICON_RANGE_STRENGTH] " .. math_floor(city:GetStrengthValue(true) / 100)
+-						local iRange, iIndirect = city:GetBombardRange()
+-						if (iIndirect == 1) then
++						-- CP-EUI: the range and indirect-fire rows below are Vox Populi only
++						if MOD_BALANCE_VP then
++							local iRange, iIndirect = city:GetBombardRange()
++							if (iIndirect == 1) then
+ 							ttText = ttText .. ": [ICON_RANGE_STRENGTH] " .. math_floor(city:GetStrengthValue(true) / 100) .. "[NEWLINE][ICON_RANGE_STRENGTH] " .. L("TXT_KEY_COMBAT_RANGE_HEADING3_TITLE") .. ": " .. iRange .. "[NEWLINE][COLOR_POSITIVE_TEXT]" .. L("TXT_KEY_PROMOTION_INDIRECT_FIRE") .. "[ENDCOLOR]"
+-						else
++							else
+ 							ttText = ttText .. ": [ICON_RANGE_STRENGTH] " .. math_floor(city:GetStrengthValue(true) / 100) .. "[NEWLINE][ICON_RANGE_STRENGTH] " .. L("TXT_KEY_COMBAT_RANGE_HEADING3_TITLE") .. ": " .. iRange .. "[NEWLINE][COLOR_NEGATIVE_TEXT]" .. L("TXT_KEY_PROMOTION_INDIRECT_FIRE") .. "[ENDCOLOR]"
++							end
++						else
++							ttText = ttText .. ": [ICON_RANGE_STRENGTH] " .. math_floor(city:GetStrengthValue(true) / 100)
+ 						end
+ 					end
+ 

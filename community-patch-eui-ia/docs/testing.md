@@ -21,6 +21,14 @@ game.
 - [ ] No screen shows a raw `TXT_KEY_` name. In particular: the top panel gold label, the EUI options check boxes and every InfoAddict window.
 - [ ] Opening a city shows the EUI city view, and the production list works.
 - [ ] The city view shows no Happiness or Unhappiness rows, and no city banner has a happiness icon (both belong to Vox Populi).
+- [ ] The city view has no Urbanization row, no production-queue gold buttons and no Unhide buildings button; H does not hide buildings.
+- [ ] Purchase tooltips do not mention investing gold in a building or gold-bought units starting with half the experience.
+- [ ] Specialist tooltips show the city's modified specialist yields.
+- [ ] War tooltips show no War Weariness row.
+- [ ] Unit supply tooltips use the Community Patch text, not the Vox Populi "Military Supply" breakdown.
+- [ ] A city banner's strength tooltip has no Range or Indirect Fire rows.
+- [ ] Meeting a new City-State shows a readable Gold/Faith gift sentence, not a raw TXT_KEY_ name.
+- [ ] Once the player has a spy, the espionage button appears in the diplomacy corner.
 - [ ] The tech tree opens, and each technology shows the icons of the units, buildings and effects it unlocks.
 - [ ] Opening the trade screen with another leader works: no error dialog about map trading, and no World Map entry in the trade list.
 - [ ] The Worker Planner button exists and its entries show the `DC45_WorkerPlanner` icon.

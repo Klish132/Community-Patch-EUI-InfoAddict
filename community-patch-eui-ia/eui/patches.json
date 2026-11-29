@@ -9,32 +9,43 @@
     "Source '3a' means (3a) VP - EUI Compatibility Files in this repository, 'uibc1' means UI_bc1.",
     "Files copied unchanged are listed in merge.json.",
     "Destinations under Mods/CP-EUI are the CP-EUI mod inside the EUI package, which the game loads",
-    "after DLC user interface. Destinations without that prefix patch the EUI skin files directly."
+    "after DLC user interface. Destinations without that prefix patch the EUI skin files directly.",
+    "A file has one entry: the build reads the upstream file for every entry, so a second patch for",
+    "the same file would overwrite the first one instead of stacking on it. Put all changes to one",
+    "screen into its single patch."
   ],
   "patches": [
     {
-      "id": "force-resync",
+      "id": "diplocorner-cp-compat",
       "source": "3a",
       "path": "LUA/DiploCorner.lua",
       "dest": "Mods/CP-EUI/LUA/DiploCorner.lua",
-      "patch": "diplocorner-force-resync.patch",
-      "comment": "Keeps the Force Resync button meaningful: it no longer disables itself on a refusal, it refreshes on every event that can change the answer (the original hook only fired on player turn start and the multiplayer player update, so the button stayed hidden for whole sessions), and it comes back after the resync reload."
+      "patch": "diplocorner-cp-compat.patch",
+      "comment": "Keeps the Force Resync button meaningful in multiplayer (refresh on every event that can change the answer, and after the resync reload), makes the espionage corner appear when the player has ordinary Brave New World spies instead of only Vox Populi spy points, and hides the spy-point tooltip when BALANCE_SPY_POINTS is off."
     },
     {
-      "id": "cp-happiness",
+      "id": "toppanel-cp-compat",
       "source": "3a",
       "path": "ImprovedTopPanel/TopPanel.lua",
       "dest": "Mods/CP-EUI/ImprovedTopPanel/TopPanel.lua",
-      "patch": "toppanel-cp-happiness.patch",
-      "comment": "Adds the classic happiness number and breakdown for a Community Patch only game. The Vox Populi branch keeps the approval display; the switch is the existing BALANCE_VP check."
+      "patch": "toppanel-cp-compat.patch",
+      "comment": "Community Patch only top panel: classic happiness number and breakdown, and the Community Patch supply tooltip instead of the Vox Populi military-supply breakdown wording. The Vox Populi branches keep their display; the switch is BALANCE_VP."
     },
     {
-      "id": "infoaddict-hook",
+      "id": "leaderheadroot-cp-compat",
       "source": "3a",
       "path": "LUA/LeaderHeadRoot.lua",
       "dest": "Mods/CP-EUI/LUA/LeaderHeadRoot.lua",
-      "patch": "leaderheadroot-infoaddict-hook.patch",
-      "comment": "Starts the InfoAddict screens from the leader screen, because the InfoAddict files reach the game as data of its own DLC and nothing runs the mod entry point that would start them. The call is protected and does nothing when the InfoAddict DLC is not installed."
+      "patch": "leaderheadroot-cp-compat.patch",
+      "comment": "Starts the InfoAddict screens from the leader screen, and keeps the Vox Populi war-weariness rows out of the war tooltip when BALANCE_VP is off. InfoAddict is a separate DLC; the call is protected and does nothing when it is not installed."
+    },
+    {
+      "id": "notificationpanel-cp-compat",
+      "source": "3a",
+      "path": "LUA/NotificationPanel.lua",
+      "dest": "Mods/CP-EUI/LUA/NotificationPanel.lua",
+      "patch": "notificationpanel-cp-compat.patch",
+      "comment": "Keeps the Vox Populi war-weariness rows out of the notification panel's war tooltip when BALANCE_VP is off; the war-weariness getters return 0 in a Community Patch only game."
     },
     {
       "id": "tooltip-frontend-guard",
@@ -45,20 +56,28 @@
       "comment": "The (3a) library asks the game for a scratch trade deal while it is being loaded. Mod user interface also loads in the front-end screens, where no game exists yet, so the call fails and takes the whole library (and the import chain that includes it) with it. The guard only asks for a deal when there is a game; the trade helpers that use it are in-game only."
     },
     {
-      "id": "cityview-cp-happiness",
+      "id": "cityview-cp-compat",
       "source": "3a",
       "path": "LUA/CityView.lua",
       "dest": "Mods/CP-EUI/LUA/CityView.lua",
-      "patch": "cityview-cp-happiness.patch",
-      "comment": "Hides the Vox Populi happiness and unhappiness rows in the city view when BALANCE_VP is off, the way the Community Patch's own CityView does. Without this the Community Patch only game shows local numbers from the Vox Populi branch of the shared DLL, which do not feed its happiness total."
+      "patch": "cityview-cp-compat.patch",
+      "comment": "Community Patch only city view: hides the Vox Populi happiness rows, the free-specialist Urbanization row, the Vox Populi purchase tooltips, the production-queue gold buttons and shift-click multi-city buying, and the hide-building key and Unhide button; keeps the real specialist yield modifier. Everything is behind BALANCE_VP, like the Community Patch's own CityView."
     },
     {
-      "id": "citybanner-cp-happiness",
+      "id": "citybanner-cp-compat",
       "source": "3a",
       "path": "LUA/CityBannerManager.lua",
       "dest": "Mods/CP-EUI/LUA/CityBannerManager.lua",
-      "patch": "citybanner-cp-happiness.patch",
-      "comment": "Hides the Vox Populi happiness icon on city banners, and the potential unhappiness line it adds to the growth tooltip, when BALANCE_VP is off."
+      "patch": "citybanner-cp-compat.patch",
+      "comment": "Community Patch only city banners: hides the Vox Populi happiness icon and the potential unhappiness line in the growth tooltip, and keeps the Vox Populi bombard Range / Indirect Fire rows out of the city strength tooltip."
+    },
+    {
+      "id": "citystatediplopopup-cp-compat",
+      "source": "3a",
+      "path": "LUA/CityStateDiploPopup.lua",
+      "dest": "Mods/CP-EUI/LUA/CityStateDiploPopup.lua",
+      "patch": "citystatediplopopup-cp-compat.patch",
+      "comment": "The Vox Populi greeting reads a gift suffix from the popup and names a TXT_KEY_MINOR_CIV_CONTACT_BONUS_ key from it. A Community Patch only game leaves the suffix empty (its first-contact gifts are the conventional Gold and Faith), so the greeting would show a raw text key; this keeps the Vox Populi gift text for that mode and uses the conventional gift text otherwise."
     },
     {
       "id": "eui-option-labels",

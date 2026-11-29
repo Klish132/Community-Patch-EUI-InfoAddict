@@ -174,11 +174,16 @@ in the captured folder: those files always come from upstream. To change one, ei
   the Community Patch lives in a content pack whose files lose that collision to EUI, which is why
   `eui\cp-overrides.json` copies the Community Patch's colliding files into this layer at priority
   360. For the same reason the CP-EUI mod must never contain two files with the same name.
-- **Vox Populi only views.** The `(3a)` city view and city banners carry Vox Populi happiness rows and
-  a banner happiness icon. In a Community Patch only game the DLL computes those local numbers anyway
-  (the DLL is shared with Vox Populi) but they do not feed its happiness total, so showing them would
-  be wrong. Both screens are patched to keep them behind `BALANCE_VP`, like the Community Patch's own
-  screens do. Check this when a new `(3a)` release changes those files.
+- **Vox Populi only views.** The `(3a)` screens carry Vox Populi interface that a Community Patch
+  only game must not show: happiness rows and the banner happiness icon, the city view's
+  Urbanization row, the Vox Populi purchase tooltips, production-queue gold buttons and
+  hide-building, the city banner bombard rows, war-weariness rows in both war tooltips, the
+  espionage spy-point tooltip, the top-panel supply breakdown wording and the City-State
+  first-contact greeting. The shared DLL still computes some of those numbers, and Vox Populi
+  stores a gift suffix in the greeting popup that a Community Patch only game leaves empty
+  (which renders a raw text key), so hiding or replacing them needs an explicit check. Every such
+  screen is patched in `eui/patches`; never edit the built copy. Check this when a new `(3a)`
+  release changes those files.
 - **Text loading.** This game build does not load text from a hand-made DLC package: `<TextData>` entries, a `<Gameplay><GameData>` file and an `Override` folder are ignored, and a mod that lives inside a DLC does not run its database actions either. Probed on build 1.0.3.279 and confirmed by the working reference installer `Alpakinator/civ5vp-installer`. The one text channel the game reads in single player and multiplayer is `Documents\My Games\Sid Meier's Civilization 5\Text\`, so every string this project adds is merged into `Text\CP-EUI-InfoAddict_Text.xml` instead. If a screen shows a raw `TXT_KEY_` name, that file is missing or the game cache was not cleared after it changed.
 - **Empty text rows abort the file.** The game's text loader stops the whole file at a row whose `<Text>` is empty (`Language_en_US.Text may not be NULL`), silently dropping every later string. `TextStep` therefore skips strings that are empty after trimming and de-duplicates tags case-insensitively. The build's check that every key a screen looks up is present catches the class, but when adding a text source, verify no empty values sneak in.
 - **Package priorities.** `EUI_2.Civ5Pkg` is patched from priority 250 to 350. The community

@@ -1,0 +1,69 @@
+diff --git a/UI_bc1/Mods/CP-EUI/LUA/CityStateDiploPopup.lua b/UI_bc1/Mods/CP-EUI/LUA/CityStateDiploPopup.lua
+--- a/UI_bc1/Mods/CP-EUI/LUA/CityStateDiploPopup.lua
++++ b/UI_bc1/Mods/CP-EUI/LUA/CityStateDiploPopup.lua
+@@ -440,25 +440,50 @@ function OnDisplay()
+ 
+ 		-- Gifts
+ 		if m_lastAction == kiGreet then
+-			--local iGoldGift = m_PopupInfo.Data2
+-			--local iFaithGift = m_PopupInfo.Data3
+ 			local bFirstMajorCiv = m_PopupInfo.Option1
+ 			local strGiftString = ""
+ 
+-			local strGiftTxtKey = S("TXT_KEY_MINOR_CIV_%sCONTACT_BONUS_%s", (bFirstMajorCiv and "FIRST_" or ""), m_PopupInfo.Text)
+-	
+-			if (m_PopupInfo.Data2 == 0) then
+-			  if (m_PopupInfo.Data3 == 0) then
+-			    strGiftString = L("TXT_KEY_MINOR_CIV_CONTACT_BONUS_NOTHING")
+-			  else
+-				strGiftString = L("TXT_KEY_MINOR_CIV_CONTACT_BONUS_FRIENDSHIP", m_PopupInfo.Data3, personalityInfo.title)
+-			  end
++			if (m_PopupInfo.Text == nil or m_PopupInfo.Text == "") then
++				-- CP-EUI: a Community Patch only game gets the conventional Gold/Faith gifts,
++				-- not the Vox Populi gift suffix that names the CONTACT_BONUS text keys.
++				local iGoldGift = m_PopupInfo.Data2
++				local iFaithGift = m_PopupInfo.Data3
++
++				if iGoldGift > 0 then
++					if bFirstMajorCiv then
++						strGiftString = strGiftString .. L("TXT_KEY_CITY_STATE_GIFT_FIRST", iGoldGift)
++					else
++						strGiftString = strGiftString .. L("TXT_KEY_CITY_STATE_GIFT_OTHER", iGoldGift)
++					end
++				end
++
++				if iFaithGift > 0 then
++					if iGoldGift > 0 then
++						strGiftString = strGiftString .. " "
++					end
++
++					if bFirstMajorCiv then
++						strGiftString = strGiftString .. L("TXT_KEY_CITY_STATE_GIFT_FAITH_FIRST", iFaithGift)
++					else
++						strGiftString = strGiftString .. L("TXT_KEY_CITY_STATE_GIFT_FAITH_OTHER", iFaithGift)
++					end
++				end
+ 			else
+-			  if (m_PopupInfo.Text == "UNIT") then
+-				strGiftString = L(strGiftTxtKey, GameInfo.Units[m_PopupInfo.Data2].Description, personalityInfo.title)
+-			  else
+-				strGiftString = L(strGiftTxtKey, m_PopupInfo.Data2, personalityInfo.title)
+-			  end
++				local strGiftTxtKey = S("TXT_KEY_MINOR_CIV_%sCONTACT_BONUS_%s", (bFirstMajorCiv and "FIRST_" or ""), m_PopupInfo.Text)
++		
++				if (m_PopupInfo.Data2 == 0) then
++				  if (m_PopupInfo.Data3 == 0) then
++				    strGiftString = L("TXT_KEY_MINOR_CIV_CONTACT_BONUS_NOTHING")
++				  else
++					strGiftString = L("TXT_KEY_MINOR_CIV_CONTACT_BONUS_FRIENDSHIP", m_PopupInfo.Data3, personalityInfo.title)
++				  end
++				else
++				  if (m_PopupInfo.Text == "UNIT") then
++					strGiftString = L(strGiftTxtKey, GameInfo.Units[m_PopupInfo.Data2].Description, personalityInfo.title)
++				  else
++					strGiftString = L(strGiftTxtKey, m_PopupInfo.Data2, personalityInfo.title)
++				  end
++				end
+ 			end
+ 			strText = strGiftString
+ --			strText = L("TXT_KEY_CITY_STATE_MEETING", strShortDescKey, strGiftString, L("TXT_KEY_MINOR_SPEAK_AGAIN", strShortDescKey) )

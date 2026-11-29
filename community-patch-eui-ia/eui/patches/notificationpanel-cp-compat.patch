@@ -1,0 +1,44 @@
+diff --git a/UI_bc1/Mods/CP-EUI/LUA/NotificationPanel.lua b/UI_bc1/Mods/CP-EUI/LUA/NotificationPanel.lua
+--- a/UI_bc1/Mods/CP-EUI/LUA/NotificationPanel.lua
++++ b/UI_bc1/Mods/CP-EUI/LUA/NotificationPanel.lua
+@@ -1118,22 +1118,25 @@ local g_civListInstanceToolTips = { -- the tooltip function names need to match
+ 				end
+ 			end
+ 
+-			local iTheirWarWeariness = player:GetHighestWarWearinessPercent();
+-			if(iTheirWarWeariness <= 0)then
+-				strWarInfo = strWarInfo .. '[NEWLINE]' .. Locale.ConvertTextKey( "TXT_KEY_WAR_WEARINESS_THEM_NONE" );
+-			elseif( iTheirWarWeariness <= 25 ) then
+-				strWarInfo = strWarInfo .. '[NEWLINE]' .. Locale.ConvertTextKey( "TXT_KEY_WAR_WEARINESS_THEM_MINOR" );
+-			elseif( iTheirWarWeariness <= 50 ) then
+-				strWarInfo = strWarInfo .. '[NEWLINE]' .. Locale.ConvertTextKey( "TXT_KEY_WAR_WEARINESS_THEM_MAJOR" );
+-			elseif( iTheirWarWeariness <= 75 ) then
+-				strWarInfo = strWarInfo .. '[NEWLINE]' .. Locale.ConvertTextKey( "TXT_KEY_WAR_WEARINESS_THEM_SERIOUS" );
+-			elseif( iTheirWarWeariness > 75 ) then
+-				strWarInfo = strWarInfo .. '[NEWLINE]' .. Locale.ConvertTextKey( "TXT_KEY_WAR_WEARINESS_THEM_CRIPPLED" );
+-			end
++			-- CP-EUI: war weariness is a Vox Populi mechanic
++			if Game.IsCustomModOption("BALANCE_VP") then
++				local iTheirWarWeariness = player:GetHighestWarWearinessPercent();
++				if(iTheirWarWeariness <= 0)then
++					strWarInfo = strWarInfo .. '[NEWLINE]' .. Locale.ConvertTextKey( "TXT_KEY_WAR_WEARINESS_THEM_NONE" );
++				elseif( iTheirWarWeariness <= 25 ) then
++					strWarInfo = strWarInfo .. '[NEWLINE]' .. Locale.ConvertTextKey( "TXT_KEY_WAR_WEARINESS_THEM_MINOR" );
++				elseif( iTheirWarWeariness <= 50 ) then
++					strWarInfo = strWarInfo .. '[NEWLINE]' .. Locale.ConvertTextKey( "TXT_KEY_WAR_WEARINESS_THEM_MAJOR" );
++				elseif( iTheirWarWeariness <= 75 ) then
++					strWarInfo = strWarInfo .. '[NEWLINE]' .. Locale.ConvertTextKey( "TXT_KEY_WAR_WEARINESS_THEM_SERIOUS" );
++				elseif( iTheirWarWeariness > 75 ) then
++					strWarInfo = strWarInfo .. '[NEWLINE]' .. Locale.ConvertTextKey( "TXT_KEY_WAR_WEARINESS_THEM_CRIPPLED" );
++				end
+ 
+-			local iOurWarWeariness = g_activePlayer:GetWarWearinessPercent(playerID);
+-			local iWarDuration = g_activePlayer:GetWarDuration(playerID);
+-			strWarInfo = strWarInfo .. '[NEWLINE]' .. Locale.ConvertTextKey("TXT_KEY_WAR_WEARINESS_US_PERCENT", iOurWarWeariness, iWarDuration);
++				local iOurWarWeariness = g_activePlayer:GetWarWearinessPercent(playerID);
++				local iWarDuration = g_activePlayer:GetWarDuration(playerID);
++				strWarInfo = strWarInfo .. '[NEWLINE]' .. Locale.ConvertTextKey("TXT_KEY_WAR_WEARINESS_US_PERCENT", iOurWarWeariness, iWarDuration);
++			end
+ 
+ 			tips:insert(strWarInfo);
+ 		end

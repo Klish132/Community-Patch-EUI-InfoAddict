@@ -1,10 +1,11 @@
 diff --git a/UI_bc1/Mods/CP-EUI/ImprovedTopPanel/TopPanel.lua b/UI_bc1/Mods/CP-EUI/ImprovedTopPanel/TopPanel.lua
 --- a/UI_bc1/Mods/CP-EUI/ImprovedTopPanel/TopPanel.lua
 +++ b/UI_bc1/Mods/CP-EUI/ImprovedTopPanel/TopPanel.lua
-@@ -260,6 +260,167 @@
+@@ -259,6 +259,167 @@ local function setTextToolTip( tipText )
+ 	return textTipControls.TopPanelMouseover:DoAutoSize()
  end
  
- -------------------------------------------------
++-------------------------------------------------
 +-- CP-EUI: Community Patch only (no Vox Populi) happiness
 +-- VP uses approval percentages and citizen needs; CP-only uses classic
 +-- happiness - unhappiness. Ported from CP's own LUA/TopPanel.lua.
@@ -165,11 +166,10 @@ diff --git a/UI_bc1/Mods/CP-EUI/ImprovedTopPanel/TopPanel.lua b/UI_bc1/Mods/CP-E
 +	return strText
 +end
 +
-+-------------------------------------------------
+ -------------------------------------------------
  -- Great People
  -------------------------------------------------
- 
-@@ -596,6 +757,9 @@
+@@ -596,6 +757,9 @@ local function UpdateTopPanelNow()
  				happinessText = L( "TXT_KEY_HAPPINESS_TOP_PANEL_VP", percentString, unhappypop, happypop)
  			end
  
@@ -179,7 +179,7 @@ diff --git a/UI_bc1/Mods/CP-EUI/ImprovedTopPanel/TopPanel.lua b/UI_bc1/Mods/CP-E
  			Controls.HappinessString:SetText(happinessText)
  
  			local goldenAgeTurns = g_activePlayer:GetGoldenAgeTurns()
-@@ -1495,6 +1659,9 @@
+@@ -1495,6 +1659,9 @@ if civ5_mode then
  	-------------------------------------------------
  	g_toolTipHandler.HappinessString = function()-- control )
  
@@ -189,3 +189,16 @@ diff --git a/UI_bc1/Mods/CP-EUI/ImprovedTopPanel/TopPanel.lua b/UI_bc1/Mods/CP-E
  		if (g_isHappinessEnabled and g_activePlayer:IsAlive()) then
  			local tips = table()
  			local tipText = ""
+@@ -2426,6 +2593,12 @@ if civ5_mode and gk_mode then
+ 		local iWarWearinessCostIncrease = pPlayer:GetUnitCostIncreaseFromWarWeariness();
+ 		local iHighestWarWearyPlayer = pPlayer:GetHighestWarWearinessPlayer();
+ 
++		-- CP-EUI: the breakdown below is Vox Populi wording; the Community Patch top panel
++		-- shows its own supply tooltip, and the numbers are correct either way.
++		if not CPEUI_IS_VP then
++			return setTextToolTip( Locale.ConvertTextKey("TXT_KEY_UNIT_SUPPLY_REACHED_TOOLTIP", pPlayer:GetNumUnitsSupplied(), iUnitsOver, -iUnitSupplyMod) )
++		end
++
+ 		local strText = "";
+ 		if (iUnitsOver > 0) then
+ 			strText = "[COLOR_NEGATIVE_TEXT]" .. Locale.ConvertTextKey("TXT_KEY_UNIT_SUPPLY_REACHED_TOOLTIP", kSupply.Total, iUnitsOver, -iUnitSupplyMod) .. "[ENDCOLOR][NEWLINE][NEWLINE]";
