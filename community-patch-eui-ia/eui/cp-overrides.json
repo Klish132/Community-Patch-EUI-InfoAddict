@@ -1,0 +1,57 @@
+{
+  "schema": 1,
+  "comment": [
+    "What this file does: it lists the Community Patch's own copies of the user interface files that",
+    "EUI also ships under the same file name. The game resolves user interface files by file name,",
+    "so in the multiplayer modpack route EUI's DLC files would otherwise replace these Community",
+    "Patch files; in the single player route the Community Patch is an activated mod and its imports",
+    "already win. Copying the files here makes multiplayer behave like single player.",
+    "Sources are relative to '(1) Community Patch\\Core Files\\Overrides', destinations are relative",
+    "to the output UI_bc1 folder, and the file name must stay the same so it keeps replacing EUI's.",
+    "The build stops when the Community Patch or EUI gains a user interface file name that is in both",
+    "places but not in this table, and when a listed file no longer exists.",
+    "Files are copied unchanged. Do not edit them here: a fix that changes a Community Patch file",
+    "belongs in the Community Patch upstream, or in eui/patches.json as a visible diff."
+  ],
+  "copies": [
+    {
+      "source": "Includes/InfoTooltipInclude.lua",
+      "dest": "Mods/CP-EUI/LUA/InfoTooltipInclude.lua",
+      "comment": "Community Patch tooltip functions (GetBorderGrowthTooltip, GetHelpTextForUnit, GetHelpTextForBuilding) that the (3a) city view calls. EUI's file is a stub that only includes its own library, so without this file the calls fail in multiplayer."
+    },
+    {
+      "source": "Includes/TechButtonInclude.lua",
+      "dest": "Mods/CP-EUI/LUA/TechButtonInclude.lua",
+      "comment": "Community Patch tech button code. The (3a) tech tree calls AddSmallButtonsToTechButton with the Community Patch's fifth argument; EUI's version reads it as a starting button number and draws no unlock icons."
+    },
+    {
+      "source": "Includes/TradeLogic.lua",
+      "dest": "Mods/CP-EUI/LUA/TradeLogic.lua",
+      "comment": "Community Patch trade screen. It hides map trading when BALANCE_VP is off and shows it only when a team can already trade maps; the Vox Populi version shipped by (3a) shows the row unconditionally and makes the Community Patch DLL assert on a Community Patch only game."
+    },
+    {
+      "source": "MiniMapPanel.lua",
+      "dest": "Mods/CP-EUI/LUA/MiniMapPanel.lua"
+    },
+    {
+      "source": "MiniMapPanel.xml",
+      "dest": "Mods/CP-EUI/LUA/MiniMapPanel.xml"
+    },
+    {
+      "source": "WorldView.lua",
+      "dest": "Mods/CP-EUI/LUA/WorldView.lua"
+    },
+    {
+      "source": "WorldView.xml",
+      "dest": "Mods/CP-EUI/LUA/WorldView.xml"
+    },
+    {
+      "source": "YieldIconManager.lua",
+      "dest": "Mods/CP-EUI/LUA/YieldIconManager.lua"
+    },
+    {
+      "source": "YieldIconManager.xml",
+      "dest": "Mods/CP-EUI/LUA/YieldIconManager.xml"
+    }
+  ]
+}

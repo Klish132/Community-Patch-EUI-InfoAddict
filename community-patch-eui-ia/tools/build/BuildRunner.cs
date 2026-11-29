@@ -16,6 +16,7 @@ internal sealed class BuildRunner
         PrepareOutput();
         CopyBasePackage();
         MergeStep.Apply(_context);
+        CpOverridesStep.Apply(_context);
         PatchStep.Apply(_context);
         CopyOwnFiles();
         CopyOwnModFiles();

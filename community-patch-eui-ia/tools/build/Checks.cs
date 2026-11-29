@@ -41,6 +41,7 @@ internal static class Checks
         CheckEuiSkin(context, problems);
         CheckGeneratedModInfo(context, problems, context.EuiModRoot, ModInfoStep.EuiModInfoFileName, requireTextUpdates: true);
         CheckGeneratedModInfo(context, problems, context.InfoAddictTextModRoot, ModInfoStep.InfoAddictTextModInfoFileName, requireTextUpdates: true);
+        CheckUniqueModFileNames(context, problems);
         CheckMarkers(context, problems);
         CheckInfoAddict(context, problems);
         CheckTextFile(context, problems);
@@ -321,8 +322,25 @@ internal static class Checks
         }
     }
 
-    private static void CheckMarkers(BuildContext context, List<string> problems)
+    /// <summary>
+    /// The game resolves user interface files by file name, so two files with the same name inside the
+    /// CP-EUI mod would leave it to the game which one loads. The (3a) replacements and the Community
+    /// Patch files must therefore all keep distinct names inside the mod folder.
+    /// </summary>
+    private static void CheckUniqueModFileNames(BuildContext context, List<string> problems)
     {
+        var duplicates = FilesUnder(context.EuiModRoot)
+            .GroupBy(file => Path.GetFileName(file), StringComparer.OrdinalIgnoreCase)
+            .Where(group => group.Count() > 1);
+        foreach (var group in duplicates)
+        {
+            problems.Add(
+                $"Mods/CP-EUI has more than one file named '{group.Key}': "
+                + string.Join(", ", group.Select(file => Path.GetRelativePath(context.EuiModRoot, file).Replace('\\', '/'))));
+        }
+    }
+
+    private static void CheckMarkers(BuildContext context, List<string> problems)    {
         var markers = new[]
         {
             new Marker("Mods/CP-EUI/LUA/DiploCorner.lua", "Exe.TryScheduleResync", "Force Resync scheduler call"),
@@ -332,6 +350,10 @@ internal static class Checks
             new Marker("Mods/CP-EUI/ImprovedTopPanel/TopPanel.lua", "BALANCE_VP", "Vox Populi / CP switch"),
             new Marker("Mods/CP-EUI/LUA/LeaderHeadRoot.lua", "InfoAddictInit", "InfoAddict start hook"),
             new Marker("Mods/CP-EUI/LUA/EUI_tooltip_library.lua", "pcall( UI.GetScratchDeal )", "front-end guard for the scratch deal"),
+            new Marker("Mods/CP-EUI/LUA/InfoTooltipInclude.lua", "GetBorderGrowthTooltip", "Community Patch tooltip functions the city view calls"),
+            new Marker("Mods/CP-EUI/LUA/TechButtonInclude.lua", "AddSmallButtonsToTechButton", "Community Patch tech button code the tech tree calls"),
+            new Marker("Mods/CP-EUI/LUA/TradeLogic.lua", "MOD_BALANCE_VP", "Community Patch trade screen with the Community Patch only map trading guard"),
+            new Marker("Mods/CP-EUI/LUA/TradeLogic.lua", "if bShowMap then", "map trading is skipped when no team can trade maps"),
             new Marker("Options/OptionsMenu.lua", "ZMP_ApplyEuiOptionLabels", "EUI option labels"),
             new Marker("GameSetup/LoadScreen.lua", "MapModData = nil", "MapModData reset"),
             new Marker("Core/Highlights.xml", "<Highlights", "highlight styles"),

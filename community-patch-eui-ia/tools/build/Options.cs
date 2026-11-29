@@ -108,7 +108,8 @@ internal sealed class Options
               -SkipLuaCheck      Skip the Lua 5.1 syntax check (machines without the game).
               -Help              Show this text.
 
-            The tool never touches UI_bc1 or the (3a) folder in the repository; it only reads them.
+            The tool never touches UI_bc1, the (3a) folder or the (1) Community Patch folder in the
+            repository; it only reads them.
             Everything this project owns lives in the community-patch-eui-ia folder.
             """);
     }

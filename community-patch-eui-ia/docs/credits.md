@@ -3,7 +3,7 @@
 **Enhanced User Interface (EUI)** - by bc1. [CivFanatics page](https://forums.civfanatics.com/resources/civ5-enhanced-user-interface.24303/)
 
 **Community Patch and Vox Populi** - by the Community Patch Project. [Repository](https://github.com/LoneGazebo/Community-Patch-DLL) | [CivFanatics page](https://forums.civfanatics.com/threads/welcome-to-the-community-patch-sub-start-here.701813/)
-This project does not modify or redistribute the Community Patch.
+This project redistributes a few unmodified UI files from the Community Patch under the same license.
 
 **InfoAddict** - by Rob K (robk). [Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=79000477) | [CivFanatics page](https://forums.civfanatics.com/showthread.php?t=391069).
 This project redistributes the unmodified files with the author's readme.

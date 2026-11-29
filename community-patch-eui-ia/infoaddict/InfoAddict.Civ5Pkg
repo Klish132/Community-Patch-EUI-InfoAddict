@@ -23,7 +23,7 @@
 		<Value language="en_US">InfoAddict for CP + EUI</Value>
 	</Name>
 	<Description>
-		<Value language="en_US">Historical graphs and world facts by robk (InfoAddict v 22), packaged as a user interface only DLC for the Community Patch with Enhanced User Interface. It opens from the EUI information drop down. Files are unmodified; see the mod folder for its readme.</Value>
+		<Value language="en_US">Historical graphs and world facts by robk (InfoAddict v 22), packaged as a user interface only DLC for the Community Patch with Enhanced User Interface. It opens from the InfoAddict button in the EUI interface. Files are unmodified; see the mod folder for its readme.</Value>
 	</Description>
 
 	<UISkin name="Expansion2Primary" set="Expansion2" platform="Common">

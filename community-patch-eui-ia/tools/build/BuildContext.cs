@@ -39,6 +39,10 @@ internal sealed class BuildContext
 
     public string UiBc1SourceRoot => Path.Combine(RepoRoot, "UI_bc1");
     public string Compat3aSourceRoot => Path.Combine(RepoRoot, "(3a) VP - EUI Compatibility Files");
+
+    /// <summary>The Community Patch mod's own user interface files for EUI, under its Overrides folder.</summary>
+    public string CpOverridesSourceRoot => Path.Combine(RepoRoot, "(1) Community Patch", "Core Files", "Overrides");
+
     public string EuiSourceRoot => Path.Combine(ProjectRoot, "eui");
 
     /// <summary>Files this project authors that belong to the CP-EUI mod (they are copied into Mods/CP-EUI).</summary>

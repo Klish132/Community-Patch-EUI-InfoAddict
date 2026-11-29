@@ -9,9 +9,10 @@
     "replacing files of the UI_bc1 skin.",
     "Sources are relative to (3a) VP - EUI Compatibility Files, destinations are relative to the",
     "output UI_bc1 folder. Files that the build patches instead of copying are listed in",
-    "patches.json. Every file under LUA, ImprovedTopPanel, ImprovedTechTree and EUI must appear",
-    "here, either in Copies or in Skipped; the build stops when a new upstream file is not",
-    "accounted for."
+    "patches.json. The Community Patch's own copies of EUI user interface files are listed in",
+    "cp-overrides.json, not here. Every file under LUA, ImprovedTopPanel, ImprovedTechTree and EUI",
+    "must appear here, either in Copies or in Skipped; the build stops when a new upstream file is",
+    "not accounted for."
   ],
   "copies": [
     { "source": "LUA/CityBannerManager.lua", "dest": "Mods/CP-EUI/LUA/CityBannerManager.lua" },
@@ -30,7 +31,6 @@
     { "source": "LUA/NotificationPanel.lua", "dest": "Mods/CP-EUI/LUA/NotificationPanel.lua" },
     { "source": "LUA/NotificationPanel.xml", "dest": "Mods/CP-EUI/LUA/NotificationPanel.xml" },
     { "source": "LUA/PlotHelpManager.lua", "dest": "Mods/CP-EUI/LUA/PlotHelpManager.lua" },
-    { "source": "LUA/TradeLogic.lua", "dest": "Mods/CP-EUI/LUA/TradeLogic.lua" },
     { "source": "LUA/UnitFlagManager.lua", "dest": "Mods/CP-EUI/LUA/UnitFlagManager.lua" },
     { "source": "LUA/UnitFlagManager.xml", "dest": "Mods/CP-EUI/LUA/UnitFlagManager.xml" },
     { "source": "LUA/UnitPanel.lua", "dest": "Mods/CP-EUI/LUA/UnitPanel.lua" },
@@ -51,6 +51,10 @@
     {
       "source": "LUA/LoadScreen.lua",
       "reason": "Vox Populi load screen (it loads VP UI contexts); the CP-only layer patches the EUI LoadScreen.lua instead, see patches.json."
+    },
+    {
+      "source": "LUA/TradeLogic.lua",
+      "reason": "Vox Populi trade screen: it shows map trading unconditionally, which the Community Patch DLL asserts on when BALANCE_VP is off. The Community Patch's own TradeLogic.lua is copied instead, see cp-overrides.json."
     },
     {
       "source": "LUA/LoadScreen.xml",

@@ -15,18 +15,15 @@ Start Civilization V in DirectX 11, enable only `(1) Community Patch` in `MODS`,
 game.
 
 - [ ] The game reaches the main menu and starts a new game without a crash or an error dialog.
-- [ ] The simplified single player game setup screen shows its option labels and icons. Empty rows or
-      missing icons mean the CP-EUI mod loaded too early or a front-end screen failed.
+- [ ] The simplified single player game setup screen shows its option labels and icons. Empty rows or missing icons mean the CP-EUI mod loaded too early or a front-end screen failed.
 - [ ] No `Unable to load texture` alert appears.
 - [ ] The EUI interface is visible.
-- [ ] No screen shows a raw `TXT_KEY_` name. In particular: the top panel gold label, the happiness
-      line in the city view, the EUI options check boxes and every InfoAddict window.
+- [ ] No screen shows a raw `TXT_KEY_` name. In particular: the top panel gold label, the happiness line in the city view, the EUI options check boxes and every InfoAddict window.
 - [ ] Opening a city shows the EUI city view, and the production list works.
-- [ ] The tech tree opens, and each technology shows the icons of the units, buildings and effects it
-      unlocks.
+- [ ] The tech tree opens, and each technology shows the icons of the units, buildings and effects it unlocks.
+- [ ] Opening the trade screen with another leader works: no error dialog about map trading, and no World Map entry in the trade list.
 - [ ] The Worker Planner button exists and its entries show the `DC45_WorkerPlanner` icon.
-- [ ] The information drop down (the scroll button under the turn counter) contains **InfoAddict**
-      with its own icon, and opening it shows the historical graphs screen with readable text.
+- [ ] The **InfoAddict** button exists with its own icon, and opening it shows the historical graphs screen with readable text.
 - [ ] The Force Resync button is not visible in single player.
 - [ ] `Lua.log` has no `Lua Error`, no `attempt to index`, and no traceback from a file in `UI_bc1`.
 - [ ] `Database.log` has no `Database Error` lines.
@@ -37,9 +34,8 @@ game.
 Remove `Assets\DLC\InfoAddict`, delete the `cache` folder, and start another new game the same way.
 
 - [ ] The game starts without errors, and the EUI interface is still complete.
-- [ ] The information drop down has no InfoAddict entry.
-- [ ] `Lua.log` contains the line `[CP-EUI] InfoAddict is not installed, so its screen stays off`,
-      and no error traceback from the leader screen.
+- [ ] The InfoAddict button does not exist.
+- [ ] `Lua.log` contains the line `[CP-EUI] InfoAddict is not installed, so its screen stays off`, and no error traceback from the leader screen.
 
 Put `Assets\DLC\InfoAddict` back afterwards.
 
@@ -63,20 +59,14 @@ Then:
 - [ ] Both clients reload and return to the same turn, and play continues.
 - [ ] After the reload, both players are back in the game.
 - [ ] No new out of sync warning appears for several turns after the resync.
-- [ ] The whole recovery, from pressing the button to both players being back in the game, finishes
-      in about a minute.
-- [ ] The EUI interface is visible in the game: EUI top panel with the classic happiness number, EUI
-      city view, EUI minimap and EUI leader screen, not the plain game screens.
-- [ ] The information drop down contains **InfoAddict** and opening it shows the graphs.
+- [ ] The EUI interface is visible.
+- [ ] The **InfoAddict** button exists with its own icon, and opening it shows the historical graphs screen with readable text.
+- [ ] The trade screen opens with no error dialog about map trading and no World Map trading entry.
 
 ## Collecting evidence
 
-The game writes its logs to `Documents\My Games\Sid Meier's Civilization 5\Logs`. Attach `Lua.log`
-and `Database.log` to any report, and say which session failed. For a multiplayer problem, collect
-the logs from both machines.
+The game writes its logs to `Documents\My Games\Sid Meier's Civilization 5\Logs`. Attach `Lua.log` and `Database.log` to any report, and say which session failed. For a multiplayer problem, collect the logs from both machines.
 
 ## Pass criteria
 
-A release is ready when all three sessions pass. Session A alone is enough to reject a build: if the
-interface is wrong, the files are wrong. Session B protects the case where a player does not want
-InfoAddict. Session C is the reason this project exists, so do not publish a release that fails it.
+A release is ready when all three sessions pass. Session A alone is enough to reject a build: if the interface is wrong, the files are wrong. Session B protects the case where a player does not want InfoAddict. Session C is the reason this project exists, so do not publish a release that fails it.

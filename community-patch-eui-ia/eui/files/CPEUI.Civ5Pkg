@@ -27,7 +27,7 @@
 		<Value language="en_US">Community Patch UI for EUI</Value>
 	</Name>
 	<Description>
-		<Value language="en_US">Community Patch support for Enhanced User Interface: the Community Patch screens, the Force Resync button, the InfoAddict drop-down entry and the text a Community Patch only game needs. The screen layer is the CP-EUI mod that this package activates.</Value>
+		<Value language="en_US">Community Patch support for Enhanced User Interface: the Community Patch screens, the Force Resync button, the InfoAddict button and the text a Community Patch only game needs. The screen layer is the CP-EUI mod that this package activates.</Value>
 	</Description>
 
 	<UISkin name="Expansion2Primary" set="Expansion2" platform="Common">

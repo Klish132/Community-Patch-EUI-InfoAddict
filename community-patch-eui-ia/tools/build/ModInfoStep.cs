@@ -50,7 +50,7 @@ internal static class ModInfoStep
         text.AppendLine("  <Properties>");
         text.AppendLine("    <Name>CP-EUI</Name>");
         text.AppendLine("    <Teaser>Community Patch with Enhanced User Interface</Teaser>");
-        text.AppendLine("    <Description>User interface layer for a Community Patch only game that uses Enhanced User Interface: the Community Patch screens, the Force Resync button, the InfoAddict drop-down entry and the text the screens need.</Description>");
+        text.AppendLine("    <Description>User interface layer for a Community Patch only game that uses Enhanced User Interface: the Community Patch screens, the Force Resync button, the InfoAddict button and the text the screens need.</Description>");
         text.AppendLine("    <Authors>Community Patch Project, Enhanced User Interface by bc1</Authors>");
         text.AppendLine("    <HideSetupGame>0</HideSetupGame>");
         text.AppendLine("    <AffectsSavedGames>0</AffectsSavedGames>");
