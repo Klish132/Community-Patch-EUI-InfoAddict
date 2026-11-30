@@ -184,6 +184,14 @@ in the captured folder: those files always come from upstream. To change one, ei
   (which renders a raw text key), so hiding or replacing them needs an explicit check. Every such
   screen is patched in `eui/patches`; never edit the built copy. Check this when a new `(3a)`
   release changes those files.
+- **Improvement tooltips.** The `(3a)` compatibility library is a trimmed copy of EUI's tooltip
+  library and does not define EUI's improvement tooltip, and the Community Patch's
+  `GetHelpTextForImprovement` only prints the improvement's pre-written `Help` text, which the base
+  game and the Community Patch leave empty for all but a few improvements. The
+  `tooltip-frontend-guard` patch restores EUI's tooltip implementation and the
+  `techtree-improvement-tooltip` patch makes the tech tree buttons use it, so an improvement icon
+  shows resources, valid terrain, required technology and technology, policy and belief yield
+  changes. A tooltip that is again only a name and dashes means one of those patches is gone.
 - **Text loading.** This game build does not load text from a hand-made DLC package: `<TextData>` entries, a `<Gameplay><GameData>` file and an `Override` folder are ignored, and a mod that lives inside a DLC does not run its database actions either. Probed on build 1.0.3.279 and confirmed by the working reference installer `Alpakinator/civ5vp-installer`. The one text channel the game reads in single player and multiplayer is `Documents\My Games\Sid Meier's Civilization 5\Text\`, so every string this project adds is merged into `Text\CP-EUI-InfoAddict_Text.xml` instead. If a screen shows a raw `TXT_KEY_` name, that file is missing or the game cache was not cleared after it changed.
 - **Empty text rows abort the file.** The game's text loader stops the whole file at a row whose `<Text>` is empty (`Language_en_US.Text may not be NULL`), silently dropping every later string. `TextStep` therefore skips strings that are empty after trimming and de-duplicates tags case-insensitively. The build's check that every key a screen looks up is present catches the class, but when adding a text source, verify no empty values sneak in.
 - **Package priorities.** `EUI_2.Civ5Pkg` is patched from priority 250 to 350. The community

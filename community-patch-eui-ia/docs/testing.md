@@ -30,6 +30,7 @@ game.
 - [ ] Meeting a new City-State shows a readable Gold/Faith gift sentence, not a raw TXT_KEY_ name.
 - [ ] Once the player has a spy, the espionage button appears in the diplomacy corner.
 - [ ] The tech tree opens, and each technology shows the icons of the units, buildings and effects it unlocks.
+- [ ] Hovering an improvement icon in the tech tree (Camp under Trapping, Plantation under Calendar) shows its resources, valid terrain, required technology and any technology or policy yield changes, not only the name and a separator.
 - [ ] Opening the trade screen with another leader works: no error dialog about map trading, and no World Map entry in the trade list.
 - [ ] The Worker Planner button exists and its entries show the `DC45_WorkerPlanner` icon.
 - [ ] The **InfoAddict** button exists with its own icon, and opening it shows the historical graphs screen with readable text.

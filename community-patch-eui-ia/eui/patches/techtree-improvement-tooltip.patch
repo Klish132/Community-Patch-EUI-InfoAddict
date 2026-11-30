@@ -1,0 +1,23 @@
+diff --git a/UI_bc1/Mods/CP-EUI/ImprovedTechTree/TechTree.lua b/UI_bc1/Mods/CP-EUI/ImprovedTechTree/TechTree.lua
+--- a/UI_bc1/Mods/CP-EUI/ImprovedTechTree/TechTree.lua
++++ b/UI_bc1/Mods/CP-EUI/ImprovedTechTree/TechTree.lua
+@@ -25,6 +25,19 @@
+ g_UseSmallIcons = true
+ 
+ include( "TechButtonInclude" )
++
++-- CP-EUI: the Community Patch improvement tooltip only shows the pre-written Help text from the
++-- database, and a Community Patch only game has that text for almost no improvement, so the tech
++-- tree's improvement buttons showed a name and a separator and nothing else. Prefer EUI's full
++-- improvement tooltip (yields, resources, valid terrain, tech, policy and belief changes) when it
++-- is loaded; keep the Community Patch tooltip as the fallback.
++local CP_GetHelpTextForImprovement = GetHelpTextForImprovement
++GetHelpTextForImprovement = function( improvementID, ... )
++	if EUI and EUI.GetHelpTextForImprovement then
++		return EUI.GetHelpTextForImprovement( improvementID )
++	end
++	return CP_GetHelpTextForImprovement( improvementID, ... )
++end
+ local IconHookup = IconHookup
+ local AddSmallButtonsToTechButton = AddSmallButtonsToTechButton
+ 

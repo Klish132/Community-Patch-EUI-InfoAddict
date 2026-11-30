@@ -53,7 +53,7 @@
       "path": "LUA/EUI_tooltip_library.lua",
       "dest": "Mods/CP-EUI/LUA/EUI_tooltip_library.lua",
       "patch": "tooltip-frontend-guard.patch",
-      "comment": "The (3a) library asks the game for a scratch trade deal while it is being loaded. Mod user interface also loads in the front-end screens, where no game exists yet, so the call fails and takes the whole library (and the import chain that includes it) with it. The guard only asks for a deal when there is a game; the trade helpers that use it are in-game only."
+      "comment": "The (3a) library asks the game for a scratch trade deal while it is being loaded. Mod user interface also loads in the front-end screens, where no game exists yet, so the call fails and takes the whole library (and the import chain that includes it) with it. The guard only asks for a deal when there is a game; the trade helpers that use it are in-game only. The same patch restores EUI's improvement tooltip, which the trimmed (3a) library drops and the tech tree patch needs."
     },
     {
       "id": "cityview-cp-compat",
@@ -78,6 +78,14 @@
       "dest": "Mods/CP-EUI/LUA/CityStateDiploPopup.lua",
       "patch": "citystatediplopopup-cp-compat.patch",
       "comment": "The Vox Populi greeting reads a gift suffix from the popup and names a TXT_KEY_MINOR_CIV_CONTACT_BONUS_ key from it. A Community Patch only game leaves the suffix empty (its first-contact gifts are the conventional Gold and Faith), so the greeting would show a raw text key; this keeps the Vox Populi gift text for that mode and uses the conventional gift text otherwise."
+    },
+    {
+      "id": "techtree-improvement-tooltip",
+      "source": "3a",
+      "path": "ImprovedTechTree/TechTree.lua",
+      "dest": "Mods/CP-EUI/ImprovedTechTree/TechTree.lua",
+      "patch": "techtree-improvement-tooltip.patch",
+      "comment": "Community Patch only tech tree: the Community Patch improvement tooltip only prints the database's pre-written Help text, and a Community Patch only game has that text for almost no improvement, so the improvement buttons showed a name and a separator and nothing else. Use the EUI improvement tooltip that the tooltip-frontend-guard patch restores (yields, resources, valid terrain, tech, policy and belief changes)."
     },
     {
       "id": "eui-option-labels",

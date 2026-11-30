@@ -373,6 +373,8 @@ internal static class Checks
             new Marker("Mods/CP-EUI/LUA/EUI_tooltip_library.lua", "pcall( UI.GetScratchDeal )", "front-end guard for the scratch deal"),
             new Marker("Mods/CP-EUI/LUA/InfoTooltipInclude.lua", "GetBorderGrowthTooltip", "Community Patch tooltip functions the city view calls"),
             new Marker("Mods/CP-EUI/LUA/TechButtonInclude.lua", "AddSmallButtonsToTechButton", "Community Patch tech button code the tech tree calls"),
+            new Marker("Mods/CP-EUI/ImprovedTechTree/TechTree.lua", "EUI.GetHelpTextForImprovement", "tech tree improvement buttons use EUI's full tooltip"),
+            new Marker("Mods/CP-EUI/ImprovedTechTree/TechTree.lua", "the Community Patch improvement tooltip only shows the pre-written Help text", "improvement tooltip rationale"),
             new Marker("Mods/CP-EUI/LUA/TradeLogic.lua", "MOD_BALANCE_VP", "Community Patch trade screen with the Community Patch only map trading guard"),
             new Marker("Mods/CP-EUI/LUA/TradeLogic.lua", "if bShowMap then", "map trading is skipped when no team can trade maps"),
             new Marker("Options/OptionsMenu.lua", "ZMP_ApplyEuiOptionLabels", "EUI option labels"),

@@ -36,7 +36,6 @@
     { "source": "LUA/UnitPanel.lua", "dest": "Mods/CP-EUI/LUA/UnitPanel.lua" },
     { "source": "LUA/UnitPanel.xml", "dest": "Mods/CP-EUI/LUA/UnitPanel.xml" },
     { "source": "LUA/UnitPanel_small.xml", "dest": "Mods/CP-EUI/LUA/UnitPanel_small.xml" },
-    { "source": "ImprovedTechTree/TechTree.lua", "dest": "Mods/CP-EUI/ImprovedTechTree/TechTree.lua" },
     { "source": "ImprovedTechTree/TechTree.xml", "dest": "Mods/CP-EUI/ImprovedTechTree/TechTree.xml" },
     { "source": "ImprovedTopPanel/TopPanel.xml", "dest": "Mods/CP-EUI/ImprovedTopPanel/TopPanel.xml" },
     { "source": "ImprovedTopPanel/Text.xml", "dest": "Mods/CP-EUI/Text/ImprovedTopPanel_Text.xml" },

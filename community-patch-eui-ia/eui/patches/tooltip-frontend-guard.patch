@@ -19,3 +19,202 @@ diff --git a/UI_bc1/Mods/CP-EUI/LUA/EUI_tooltip_library.lua b/UI_bc1/Mods/CP-EUI
  local g_dealDuration = Game and Game.GetDealDuration()
  
  local g_isScienceEnabled = not Game or not Game.IsOption(GameOptionTypes.GAMEOPTION_NO_SCIENCE)
+@@ -1830,6 +1839,198 @@
+ 	TT. GetHelpTextForAffinityLevel = GetHelpTextForAffinityLevel
+ 	function TT.CacheDatabaseQueries() end
+ end
++
++-------------------------------------------------
++-- Help text for Improvements
++-- CP-EUI: restored from EUI's own library. The (3a) library drops EUI's implementation, and
++-- the Community Patch's GetHelpTextForImprovement only prints the database Help text, which a
++-- Community Patch only game leaves empty for almost every improvement.
++-------------------------------------------------
++local function GetHelpTextForImprovement( improvementID )
++	local improvement = improvementID and GameInfo.Improvements[ improvementID ]
++	if not improvement then
++		return ""
++	end
++
++	local thisImprovementType = { ImprovementType = improvement.Type or -1 }
++	local ItemBuild = GameInfo.Builds( thisImprovementType )()
++	local tip, items, item, condition
++
++	-- Name
++	local tips = table( TextColor( "[COLOR_GREEN]", Locale_ToUpper( improvement.Description ) ) )
++
++	-- Maintenance:
++	tips:insertIf( (improvement[g_maintenanceCurrency] or 0) ~= 0 and S( "%s %+i%s", L"TXT_KEY_PEDIA_MAINT_LABEL", -improvement[g_maintenanceCurrency], g_currencyIcon) )
++
++	-- Improved Resources
++	items = table()
++	for row in GameInfo.Improvement_ResourceTypes( thisImprovementType ) do
++		item = GameInfo.Resources[ row.ResourceType ]
++		items:insertIf( item and tostring(item.IconString) )
++	end
++	tips:insertIf( #items > 0  and L"TXT_KEY_PEDIA_IMPROVES_RESRC_LABEL" .. " " .. items:concat( ", " ) )
++
++	-- Yields
++	items = table()
++	for row in GameInfo.Improvement_Yields( thisImprovementType ) do
++		SetKey( items, (row.Yield or 0)~=0 and row.YieldType, S("%s %+i%s", items[ row.YieldType ] or "", row.Yield, tostring(YieldIcons[ row.YieldType ]) ) )
++	end
++	for row in GameInfo.Improvement_FreshWaterYields( thisImprovementType ) do
++		SetKey( items, (row.Yield or 0)~=0 and row.YieldType, S( "%s %s %+i%s", items[ row.YieldType ] or "", L"TXT_KEY_ABLTY_FRESH_WATER_STRING", row.Yield, tostring(YieldIcons[ row.YieldType ]) ) )
++	end
++	if bnw_mode then
++		for row in GameInfo.Improvement_YieldPerEra( thisImprovementType ) do
++			SetKey( items, (row.Yield or 0)~=0 and row.YieldType, S( "%s %+i%s/%s", items[ row.YieldType ] or "", row.Yield, tostring(YieldIcons[ row.YieldType ]), L"TXT_KEY_AD_SETUP_GAME_ERA" ) )
++		end
++	end
++	for yieldType, tip in pairs( items ) do
++		tips:insert( tostring(YieldNames[ yieldType ]) .. ":" ..  tip )
++	end
++
++	-- Culture
++	tips:insertIf( (improvement.Culture or 0)~=0 and S( "%s: %+i[ICON_CULTURE]", L"TXT_KEY_CITYVIEW_CULTURE_TEXT", improvement.Culture ) )
++
++	-- Mountain Bonus
++	tip = GetYieldString( GameInfo.Improvement_AdjacentMountainYieldChanges( thisImprovementType ) )
++	tips:insertIf( #tip>0 and L"TXT_KEY_PEDIA_MOUNTAINADJYIELD_LABEL" .. tip )
++	-- Defense Modifier
++	tips:insertIf( (improvement.DefenseModifier or 0)~=0 and S( "%s %+i%%[ICON_STRENGTH]", L"TXT_KEY_PEDIA_DEFENSE_LABEL", improvement.DefenseModifier ) )
++
++	-- Tech yield changes
++	items = {}
++	condition = { ImprovementType = improvement.Type }
++	for row in GameInfo.Improvement_TechYieldChanges( thisImprovementType ) do
++		SetKey( items, row.TechType )
++	end
++	for techType in pairs( items ) do
++		item = GameInfo.Technologies[ techType ]
++		if item then
++			condition.TechType = techType
++			tip = GetYieldString( GameInfo.Improvement_TechYieldChanges( condition ) )
++			tips:insertIf( tip~="" and "[ICON_BULLET]" .. TechColor( L(item.Description) ) .. tip )
++		end
++	end
++	items = {}
++	for row in GameInfo.Improvement_TechFreshWaterYieldChanges( thisImprovementType ) do
++		SetKey( items, row.TechType )
++	end
++	for techType in pairs(items) do
++		item = GameInfo.Technologies[ techType ]
++		if item then
++			condition.TechType = techType
++			tip = GetYieldString( GameInfo.Improvement_TechFreshWaterYieldChanges( condition ) )
++			tips:insertIf( tip~="" and "[ICON_BULLET]" .. TechColor( L(item.Description) ) .. " (" .. L"TXT_KEY_ABLTY_FRESH_WATER_STRING" .. ")" .. tip )
++		end
++	end
++	items = {}
++	for row in GameInfo.Improvement_TechNoFreshWaterYieldChanges( thisImprovementType ) do
++		SetKey( items, row.TechType )
++	end
++	for techType in pairs(items) do
++		item = GameInfo.Technologies[ techType ]
++		if item then
++			condition.TechType = techType
++			tip = GetYieldString( GameInfo.Improvement_TechNoFreshWaterYieldChanges( condition ) )
++			tips:insertIf( tip~="" and "[ICON_BULLET]" .. TechColor( L(item.Description) ) .. " (" .. L("TXT_KEY_ABLTY_NO_FRESH_WATER_STRING") .. ")" .. tip )
++		end
++	end
++
++	-- Policy yield changes
++	items = {}
++	condition = { ImprovementType = improvement.Type }
++	for row in GameInfo.Policy_ImprovementYieldChanges( thisImprovementType ) do
++		SetKey( items, row.PolicyType )
++	end
++	for row in GameInfo.Policy_ImprovementCultureChanges( thisImprovementType ) do
++		SetKey( items, row.PolicyType )
++	end
++	for policyType in pairs(items) do
++		item = GameInfo.Policies[ policyType ]
++		if item then
++			tip = ""
++			condition.PolicyType = policyType
++			tip = GetYieldString( GameInfo.Policy_ImprovementYieldChanges( condition ) )
++			for row in GameInfo.Policy_ImprovementCultureChanges( condition ) do
++				if (row.CultureChange or 0)~=0 then
++					tip = S( "%s %+i[ICON_CULTURE]", tip, row.CultureChange )
++				end
++			end
++			tips:insertIf( tip~="" and "[ICON_BULLET]" .. PolicyColor( L(item.Description) ) .. tip )
++		end
++	end
++
++	-- Belief yield changes
++	if g_isReligionEnabled then
++		items = {}
++		condition = { ImprovementType = improvement.Type }
++		for row in GameInfo.Belief_ImprovementYieldChanges( thisImprovementType ) do
++			SetKey( items, row.BeliefType )
++		end
++		for beliefType in pairs(items) do
++			item = GameInfo.Beliefs[ beliefType ]
++			if item then
++				condition.BeliefType = beliefType
++				tip = GetYieldString( GameInfo.Belief_ImprovementYieldChanges( condition ) )
++				tips:insertIf( tip~="" and "[ICON_BULLET]" .. BeliefColor( L(item.ShortDescription) ) .. tip )
++			end
++		end
++
++	end
++
++	-- Resource Yields
++	local thisImprovementAndResourceTypes = { ImprovementType = improvement.Type or -1 }
++	for resource in GameInfo.Resources() do
++		thisImprovementAndResourceTypes.ResourceType = resource.Type or -1
++		tip = GetYieldString( GameInfo.Improvement_ResourceType_Yields( thisImprovementAndResourceTypes ) )
++		tips:insertIf( #tip > 0 and tostring(resource.IconString) .. " " .. L(resource.Description) .. ":" .. tip )
++	end
++
++	tips:insert( "----------------" )
++
++	-- Civ Requirement
++	item = improvement.SpecificCivRequired and improvement.CivilizationType
++	item = item and GameInfo.Civilizations[ item ]
++	tips:insertIf( item and L"TXT_KEY_PEDIA_CIVILIZATIONS_LABEL".." "..L( item.ShortDescription ) )
++
++	-- Tech Requirements
++	item = ItemBuild and ItemBuild.PrereqTech and GameInfo.Technologies[ItemBuild.PrereqTech]
++	tips:insertIf( item and item.ID > 0  and L"TXT_KEY_PEDIA_PREREQ_TECH_LABEL" .. " " .. TechColor( L(item.Description) ) )
++
++	-- Terrain
++	items = table()
++	for row in GameInfo.Improvement_ValidTerrains( thisImprovementType ) do
++		item = GameInfo.Terrains[ row.TerrainType ]
++		items:insertIf( item and L( item.Description ) )
++	end
++	for row in GameInfo.Improvement_ValidFeatures( thisImprovementType ) do
++		item = GameInfo.Features[ row.FeatureType ]
++		items:insertIf( item and L( item.Description ) )
++	end
++	if bnw_mode then
++		for row in GameInfo.Improvement_ValidImprovements( thisImprovementType ) do
++			item = GameInfo.Improvements[ row.PrereqImprovement ]
++			items:insertIf( item and L(item.Description ) )
++		end
++	end
++	for row in GameInfo.Improvement_ResourceTypes( thisImprovementType ) do
++		item = GameInfo.Resources[ row.ResourceType ]
++		items:insertIf( item and row.ResourceMakesValid and item.IconString )
++	end
++--	items:insertIf( improvement.HillsMakesValid and L( (GameInfo.Terrains.TERRAIN_HILL or {}).Description ) )-- hackery for hills
++	tips:insertIf( #items > 0  and L"TXT_KEY_PEDIA_FOUNDON_LABEL" .. " " .. items:concat( ", " ) )
++
++--[[
++	-- Upgrade
++	item = improvement.ImprovementUpgrade and GameInfo.Improvements[ improvement.ImprovementUpgrade ]
++-- TODO xml text
++	tips:insertIf( item and L"" .. " " .. L(item.Description) )
++--]]
++	-- Pre-written Help text
++	return AddPreWrittenHelpTextAndConcat( tips, improvement )
++end
++
++TT.GetHelpTextForImprovement = GetHelpTextForImprovement
++
+ for k, v in pairs(TT) do
+ 	EUI[k] = v
+ end
