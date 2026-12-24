@@ -33,7 +33,11 @@ internal sealed class BuildRunner
         var zip = _context.Zip ? Packager.CreateZip(_context) : null;
 
         _context.Step("Result");
-        _context.StepDone($"version   {_context.Version}");
+        if (_context.ZipVersion is not null)
+        {
+            _context.StepDone($"zip version {_context.ZipVersion}");
+        }
+
         _context.StepDone($"files     {fileCount}");
         _context.StepDone($"output    {_context.OutRoot}");
         _context.StepDone($"sums      {checksums}");
@@ -52,7 +56,11 @@ internal sealed class BuildRunner
         _context.Say("CP-EUI + InfoAddict build");
         _context.Say($"  repository  {_context.RepoRoot}");
         _context.Say($"  project     {_context.ProjectRoot}");
-        _context.Say($"  version     {_context.Version}");
+        if (_context.ZipVersion is not null)
+        {
+            _context.Say($"  zip version {_context.ZipVersion}");
+        }
+
         _context.Say($"  output      {_context.OutRoot}");
         _context.Say($"  game        {_context.GameDir ?? "(not found; Lua check skipped)"}");
     }

@@ -32,7 +32,8 @@ internal static class Packager
             }
         }
 
-        var zipPath = Path.Combine(context.OutRoot, $"CP-EUI-InfoAddict-{context.Version}.zip");
+        var version = context.ZipVersion ?? throw new BuildException("The zip was requested without a version.");
+        var zipPath = Path.Combine(context.OutRoot, $"CP-EUI-InfoAddict-{version}.zip");
         if (File.Exists(zipPath))
         {
             File.Delete(zipPath);

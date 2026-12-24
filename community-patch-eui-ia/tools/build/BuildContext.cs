@@ -14,10 +14,10 @@ internal sealed class BuildContext
     /// <summary>Project folder: this project's sources, docs and build tooling.</summary>
     public string ProjectRoot { get; }
 
-    public string Version { get; private set; }
+    public string? ZipVersion { get; }
     public string OutRoot { get; }
     public string? GameDir { get; }
-    public bool Zip { get; }
+    public bool Zip => ZipVersion is not null;
     public bool SkipLuaCheck { get; }
 
     /// <summary>Suppresses the step log, used when the capture mode verifies itself with a rebuild.</summary>
@@ -54,19 +54,17 @@ internal sealed class BuildContext
     private BuildContext(
         string repoRoot,
         string projectRoot,
-        string version,
+        string? zipVersion,
         string outRoot,
         string? gameDir,
-        bool zip,
         bool skipLuaCheck,
         bool quiet)
     {
         RepoRoot = repoRoot;
         ProjectRoot = projectRoot;
-        Version = version;
+        ZipVersion = zipVersion;
         OutRoot = outRoot;
         GameDir = gameDir;
-        Zip = zip;
         SkipLuaCheck = skipLuaCheck;
         Quiet = quiet;
     }
@@ -74,20 +72,14 @@ internal sealed class BuildContext
     public static BuildContext Create(Options options)
     {
         var (repoRoot, projectRoot) = ResolveRoots(options.RepoRoot);
-        var version = (options.Version ?? ReadVersionFile(projectRoot)).Trim();
-        if (version.Length == 0)
-        {
-            version = "dev";
-        }
-
         var outRoot = Path.GetFullPath(options.OutDir ?? Path.Combine(projectRoot, "dist"));
         var gameDir = options.GameDir is null ? DetectGameDir() : Path.GetFullPath(options.GameDir);
-        return new BuildContext(repoRoot, projectRoot, version, outRoot, gameDir, options.Zip, options.SkipLuaCheck, quiet: false);
+        return new BuildContext(repoRoot, projectRoot, options.ZipVersion, outRoot, gameDir, options.SkipLuaCheck, quiet: false);
     }
 
     /// <summary>The same context, assembling into another folder without a step log.</summary>
     public BuildContext WithOutRoot(string outRoot) =>
-        new(RepoRoot, ProjectRoot, Version, Path.GetFullPath(outRoot), GameDir, zip: false, SkipLuaCheck, quiet: true);
+        new(RepoRoot, ProjectRoot, null, Path.GetFullPath(outRoot), GameDir, SkipLuaCheck, quiet: true);
 
     private static (string RepoRoot, string ProjectRoot) ResolveRoots(string? explicitRoot)
     {
@@ -147,12 +139,6 @@ internal sealed class BuildContext
     private static bool IsRepoRoot(string folder) =>
         Directory.Exists(Path.Combine(folder, "UI_bc1"))
         && Directory.Exists(Path.Combine(folder, ProjectFolderName, "eui"));
-
-    private static string ReadVersionFile(string projectRoot)
-    {
-        var path = Path.Combine(projectRoot, "eui", "version.txt");
-        return File.Exists(path) ? File.ReadAllText(path).Trim() : "dev";
-    }
 
     private static string? DetectGameDir()
     {

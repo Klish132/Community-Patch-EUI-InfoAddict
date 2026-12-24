@@ -3,12 +3,11 @@ namespace CpeuiBuild;
 /// <summary>Command line options of the build tool.</summary>
 internal sealed class Options
 {
-    public string? Version { get; private set; }
+    public string? ZipVersion { get; private set; }
     public string? RepoRoot { get; private set; }
     public string? OutDir { get; private set; }
     public string? GameDir { get; private set; }
     public string? CaptureFrom { get; private set; }
-    public bool Zip { get; private set; }
     public bool Clean { get; private set; }
     public bool SkipLuaCheck { get; private set; }
     public bool ShowHelp { get; private set; }
@@ -22,10 +21,6 @@ internal sealed class Options
             var arg = args[index];
             switch (arg.ToLowerInvariant())
             {
-                case "-version":
-                case "--version":
-                    options.Version = TakeValue(args, ref index, arg);
-                    break;
                 case "-repo":
                 case "--repo":
                     options.RepoRoot = TakeValue(args, ref index, arg);
@@ -44,8 +39,18 @@ internal sealed class Options
                     break;
                 case "-zip":
                 case "--zip":
-                    options.Zip = true;
-                    index++;
+                    var zipVersion = TakeValue(args, ref index, arg).Trim();
+                    if (zipVersion.Length == 0 || zipVersion.StartsWith("-", StringComparison.Ordinal))
+                    {
+                        throw new BuildException($"Option '{arg}' needs a version value.");
+                    }
+
+                    if (zipVersion.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0)
+                    {
+                        throw new BuildException($"Option '{arg}' has a version with a character that is not valid in a file name.");
+                    }
+
+                    options.ZipVersion = zipVersion;
                     break;
                 case "-clean":
                 case "--clean":
@@ -94,7 +99,6 @@ internal sealed class Options
               community-patch-eui-ia\build.cmd [options]
 
             Options:
-              -Version <text>    Version stamped into the build (default: eui/version.txt).
               -Repo <path>       Repository root, or the community-patch-eui-ia folder itself
                                  (default: found from the location of this tool).
               -Out <path>        Output folder (default: community-patch-eui-ia\dist).
@@ -103,7 +107,7 @@ internal sealed class Options
               -Capture <path>    Regenerate eui/patches.json's patch files from an assembled DLC
                                  folder, instead of building. The path may be a folder that
                                  contains UI_bc1 (dist, a game Assets\DLC) or the UI_bc1 folder.
-              -Zip               Also write the release zip, SHA256SUMS.txt and CREDITS/INSTALL.
+              -Zip <version>     Also write the release zip CP-EUI-InfoAddict-<version>.zip.
               -Clean             Remove the output folder before building.
               -SkipLuaCheck      Skip the Lua 5.1 syntax check (machines without the game).
               -Help              Show this text.

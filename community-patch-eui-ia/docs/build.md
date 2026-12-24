@@ -32,8 +32,7 @@ From the repository root:
 
 ```bat
 community-patch-eui-ia\build.cmd                    :: build both DLC folders into community-patch-eui-ia\dist
-community-patch-eui-ia\build.cmd -Zip               :: also write the release zip
-community-patch-eui-ia\build.cmd -Version 0.2.0     :: set a different version (default: eui\version.txt)
+community-patch-eui-ia\build.cmd -Zip 0.2.0          :: also write CP-EUI-InfoAddict-0.2.0.zip
 community-patch-eui-ia\build.cmd -GameDir "D:\SteamLibrary\steamapps\common\Sid Meier's Civilization V"
 community-patch-eui-ia\build.cmd -SkipLuaCheck      :: machines without the game
 community-patch-eui-ia\build.cmd -Clean             :: start from an empty dist folder
@@ -45,6 +44,9 @@ community-patch-eui-ia\build.cmd -Help              :: all options
 the produced `community-patch-eui-ia\tools\build\out\CpeuiBuild.exe`. Anything after `build.cmd` is
 passed to the tool, so it can also be run from any current directory.
 
+`-Zip` requires the release version. The version becomes part of the archive name. A build without
+`-Zip` has no release version.
+
 ## Output
 
 ```
@@ -53,7 +55,7 @@ community-patch-eui-ia\dist\
   InfoAddict\                      InfoAddict DLC: the package, the untouched mod and its text mod
   Text\                            CP-EUI-InfoAddict_Text.xml for Documents\My Games\Sid Meier's Civilization 5\Text
   SHA256SUMS.txt                   checksums of every file in all three folders
-  CP-EUI-InfoAddict-<version>.zip  release (only with -Zip)
+  CP-EUI-InfoAddict-<version>.zip  release (only with -Zip <version>)
 ```
 
 The zip contains `UI_bc1\`, `InfoAddict\`, `INSTALL.md` (from `community-patch-eui-ia\docs\install.md`),
@@ -156,8 +158,8 @@ in the captured folder: those files always come from upstream. To change one, ei
 4. If the Community Patch and EUI gained a user interface file name in common, the build stops and
    names it; add it to `eui\cp-overrides.json`. If a listed file no longer collides, the build names
    that too; remove the entry.
-5. Bump `eui\version.txt`, run `community-patch-eui-ia\build.cmd -Zip`, and test with the checklist in
-   [testing notes](testing.md) before publishing.
+5. Run `community-patch-eui-ia\build.cmd -Zip <version>` with the release version, and test with the
+   checklist in [testing notes](testing.md) before publishing.
 
 ## Known gotchas
 
@@ -232,10 +234,10 @@ in the captured folder: those files always come from upstream. To change one, ei
 
 ## Publishing a release
 
-1. `community-patch-eui-ia\build.cmd -Zip` and confirm `BUILD PASSED` and a sane file count.
+1. `community-patch-eui-ia\build.cmd -Zip <version>` and confirm `BUILD PASSED` and a sane file count.
 2. Run the checks in [testing notes](testing.md), at least the single player pass and one two-player
    resync.
-3. Create a GitHub release named after `eui\version.txt`, attach
+3. Create a GitHub release named after the version you passed to `-Zip`, attach
    `community-patch-eui-ia\dist\CP-EUI-InfoAddict-<version>.zip`, and mention the Community Patch
    version it targets.
 4. Keep the previous release available so players can match versions in multiplayer.
