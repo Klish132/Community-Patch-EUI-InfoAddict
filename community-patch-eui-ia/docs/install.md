@@ -13,8 +13,8 @@
 
 - Civilization V with all expansions and DLC, Brave New World included.
 - The release archive of this project, which contains `UI_bc1\`, `InfoAddict\`, `Text\`, `INSTALL.md`, `CREDITS.md` and `SHA256SUMS.txt`.
-- **Single player:** the official Vox Populi installer for release 5.5, or an existing Community Patch 5.5 installation.
-- **Multiplayer:** the community "Community Patch Only" modpack of Community Patch 5.5, which installs the Community Patch as a DLC. See Part 1.
+- **Single player:** the official Vox Populi installer for release 5.5.1, or an existing Community Patch 5.5.1 installation.
+- **Multiplayer:** the community "Community Patch Only" modpack of Community Patch 5.5.1, which installs the Community Patch as a DLC. See Part 1.
 
 Paths used below:
 
@@ -35,7 +35,7 @@ Do **NOT** choose "Vox Populi (with EUI)" or "Vox Populi (no EUI)". Those option
 
 The Community Patch has to be installed as a DLC: a modpack, packed by the community, that contains the Community Patch.
 
-1. Download the **Community Patch Only** modpack for **5.5** from the community thread:
+1. Download the **Community Patch Only** modpack for **5.5.1** from the community thread:
    [VoxPopuli Modpacks (Designed to be used primarily in multiplayer)](https://forums.civfanatics.com/threads/voxpopuli-modpacks-can-be-used-to-play-multiplayer-games-last-update-5-5.685164/).
 2. Follow the thread's installation instructions
 
@@ -85,7 +85,7 @@ You should see:
 
 ## Playing multiplayer
 
-Every player must install the same Community Patch Only 5.5 modpack, the same release of `UI_bc1` and `InfoAddict`, and delete the `cache` folder.
+Every player must install the same Community Patch Only 5.5.1 modpack, the same release of `UI_bc1` and `InfoAddict`, and delete the `cache` folder.
 
 ## Rollback
 

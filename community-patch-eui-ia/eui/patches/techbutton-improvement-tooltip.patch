@@ -1,0 +1,22 @@
+diff --git a/UI_bc1/Mods/CP-EUI/LUA/TechButtonInclude.lua b/UI_bc1/Mods/CP-EUI/LUA/TechButtonInclude.lua
+--- a/UI_bc1/Mods/CP-EUI/LUA/TechButtonInclude.lua
++++ b/UI_bc1/Mods/CP-EUI/LUA/TechButtonInclude.lua
+@@ -6,6 +6,18 @@
+ include("VPUI_core");
+ include("CPK.lua");
+ 
++-- CP-EUI: the Community Patch improvement tooltip only prints the database's pre-written Help
++-- text, which a Community Patch only game leaves empty for almost every improvement. Prefer
++-- EUI's full improvement tooltip when it is loaded. This include serves the tech tree and the
++-- top-left research panel, so both screens get the full tooltip and keep this fallback.
++local CP_GetHelpTextForImprovement = GetHelpTextForImprovement
++local function GetHelpTextForImprovement( improvementID, ... )
++	if EUI and EUI.GetHelpTextForImprovement then
++		return EUI.GetHelpTextForImprovement( improvementID )
++	end
++	return CP_GetHelpTextForImprovement( improvementID, ... )
++end
++
+ local bResearchAgreements = not Game.IsOption("GAMEOPTION_DISABLE_RESEARCH_AGREEMENTS");
+ local bNoTechTrading = not Game.IsOption("GAMEOPTION_ENABLE_TECH_TRADING");
+ local bNoVassalage = not Game.IsOption("GAMEOPTION_ENABLE_VASSALAGE");

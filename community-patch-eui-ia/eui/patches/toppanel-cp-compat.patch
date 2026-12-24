@@ -1,11 +1,10 @@
 diff --git a/UI_bc1/Mods/CP-EUI/ImprovedTopPanel/TopPanel.lua b/UI_bc1/Mods/CP-EUI/ImprovedTopPanel/TopPanel.lua
 --- a/UI_bc1/Mods/CP-EUI/ImprovedTopPanel/TopPanel.lua
 +++ b/UI_bc1/Mods/CP-EUI/ImprovedTopPanel/TopPanel.lua
-@@ -259,6 +259,167 @@ local function setTextToolTip( tipText )
- 	return textTipControls.TopPanelMouseover:DoAutoSize()
+@@ -260,6 +260,169 @@
  end
  
-+-------------------------------------------------
+ -------------------------------------------------
 +-- CP-EUI: Community Patch only (no Vox Populi) happiness
 +-- VP uses approval percentages and citizen needs; CP-only uses classic
 +-- happiness - unhappiness. Ported from CP's own LUA/TopPanel.lua.
@@ -70,10 +69,12 @@ diff --git a/UI_bc1/Mods/CP-EUI/ImprovedTopPanel/TopPanel.lua b/UI_bc1/Mods/CP-E
 +
 +	local iBaseHappinessFromResources = 0
 +	local iNumHappinessResources = 0
-+	for resource in GameInfo.Resources() do
++	-- CP-EUI: show the count and name of each luxury that gives happiness, as old EUI did.
++	for _, resource in pairs( g_luxuries ) do
 +		local iLux = pPlayer:GetHappinessFromLuxury( resource.ID )
 +		if iLux > 0 then
-+			strText = strText .. "[NEWLINE]          +" .. L( "TXT_KEY_TP_HAPPINESS_EACH_RESOURCE", iLux, resource.IconString, resource.Description )
++			local iAvailable = pPlayer:GetNumResourceAvailable( resource.ID, true )
++			strText = strText .. "[NEWLINE]          " .. ColorizeAbs( iAvailable ) .. resource.IconString .. " " .. L( resource.Description )
 +			iNumHappinessResources = iNumHappinessResources + 1
 +			iBaseHappinessFromResources = iBaseHappinessFromResources + iLux
 +		end
@@ -166,10 +167,11 @@ diff --git a/UI_bc1/Mods/CP-EUI/ImprovedTopPanel/TopPanel.lua b/UI_bc1/Mods/CP-E
 +	return strText
 +end
 +
- -------------------------------------------------
++-------------------------------------------------
  -- Great People
  -------------------------------------------------
-@@ -596,6 +757,9 @@ local function UpdateTopPanelNow()
+ 
+@@ -596,6 +759,9 @@
  				happinessText = L( "TXT_KEY_HAPPINESS_TOP_PANEL_VP", percentString, unhappypop, happypop)
  			end
  
@@ -179,7 +181,7 @@ diff --git a/UI_bc1/Mods/CP-EUI/ImprovedTopPanel/TopPanel.lua b/UI_bc1/Mods/CP-E
  			Controls.HappinessString:SetText(happinessText)
  
  			local goldenAgeTurns = g_activePlayer:GetGoldenAgeTurns()
-@@ -1495,6 +1659,9 @@ if civ5_mode then
+@@ -1495,6 +1661,9 @@
  	-------------------------------------------------
  	g_toolTipHandler.HappinessString = function()-- control )
  
@@ -189,7 +191,7 @@ diff --git a/UI_bc1/Mods/CP-EUI/ImprovedTopPanel/TopPanel.lua b/UI_bc1/Mods/CP-E
  		if (g_isHappinessEnabled and g_activePlayer:IsAlive()) then
  			local tips = table()
  			local tipText = ""
-@@ -2426,6 +2593,12 @@ if civ5_mode and gk_mode then
+@@ -2426,6 +2595,12 @@
  		local iWarWearinessCostIncrease = pPlayer:GetUnitCostIncreaseFromWarWeariness();
  		local iHighestWarWearyPlayer = pPlayer:GetHighestWarWearinessPlayer();
  

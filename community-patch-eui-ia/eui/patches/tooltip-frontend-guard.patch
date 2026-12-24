@@ -1,7 +1,7 @@
 diff --git a/UI_bc1/Mods/CP-EUI/LUA/EUI_tooltip_library.lua b/UI_bc1/Mods/CP-EUI/LUA/EUI_tooltip_library.lua
 --- a/UI_bc1/Mods/CP-EUI/LUA/EUI_tooltip_library.lua
 +++ b/UI_bc1/Mods/CP-EUI/LUA/EUI_tooltip_library.lua
-@@ -69,7 +69,16 @@
+@@ -69,5 +69,14 @@
  
  local S = string.format
  
@@ -17,9 +17,7 @@ diff --git a/UI_bc1/Mods/CP-EUI/LUA/EUI_tooltip_library.lua b/UI_bc1/Mods/CP-EUI
 +	end
 +end
  local g_dealDuration = Game and Game.GetDealDuration()
- 
- local g_isScienceEnabled = not Game or not Game.IsOption(GameOptionTypes.GAMEOPTION_NO_SCIENCE)
-@@ -1830,6 +1839,198 @@
+@@ -1857,6 +1866,198 @@
  	TT. GetHelpTextForAffinityLevel = GetHelpTextForAffinityLevel
  	function TT.CacheDatabaseQueries() end
  end

@@ -1,7 +1,7 @@
 diff --git a/UI_bc1/Mods/CP-EUI/LUA/NotificationPanel.lua b/UI_bc1/Mods/CP-EUI/LUA/NotificationPanel.lua
 --- a/UI_bc1/Mods/CP-EUI/LUA/NotificationPanel.lua
 +++ b/UI_bc1/Mods/CP-EUI/LUA/NotificationPanel.lua
-@@ -1118,22 +1118,25 @@ local g_civListInstanceToolTips = { -- the tooltip function names need to match
+@@ -1140,22 +1140,25 @@ local g_civListInstanceToolTips = { -- the tooltip function names need to match
  				end
  			end
  

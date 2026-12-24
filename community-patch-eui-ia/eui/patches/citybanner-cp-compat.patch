@@ -10,7 +10,7 @@ diff --git a/UI_bc1/Mods/CP-EUI/LUA/CityBannerManager.lua b/UI_bc1/Mods/CP-EUI/L
  Events.SequenceGameInitComplete.Add(function()
  print("Loading EUI city banners",ContextPtr,os.clock(),[[
    ____ _ _         ____                              __  __
-@@ -409,7 +411,9 @@ local g_cityToolTips = {
+@@ -408,7 +410,9 @@ local g_cityToolTips = {
  					.. S( " %+g[ICON_FOOD]", foodOverflowTimes100 / 100 )
  		end
  
@@ -21,7 +21,7 @@ diff --git a/UI_bc1/Mods/CP-EUI/LUA/CityBannerManager.lua b/UI_bc1/Mods/CP-EUI/L
  
  		return tipText
  	end,
-@@ -1149,16 +1153,18 @@ local function RefreshCityBannersNow()
+@@ -1135,16 +1139,18 @@ local function RefreshCityBannersNow()
  
  			if isActiveType then
  
@@ -48,7 +48,7 @@ diff --git a/UI_bc1/Mods/CP-EUI/LUA/CityBannerManager.lua b/UI_bc1/Mods/CP-EUI/L
  				end
  
  				instance.CityBannerBGLeftHL:SetColor( backgroundColor )
-@@ -1283,11 +1289,16 @@ local function RefreshCityBannersNow()
+@@ -1269,11 +1275,16 @@ local function RefreshCityBannersNow()
  				UpdateRangeIcons( plotIndex, city, instance )
  				local ttText = L("TXT_KEY_UPANEL_SET_HITPOINTS_TT", iCityCurrentHP, iCityMaxHP) .. "[NEWLINE]" .. L("TXT_KEY_CITYVIEW_CITY_COMB_STRENGTH_TT")
  				--local ttText = ttText .. ": [ICON_RANGE_STRENGTH] " .. math_floor(city:GetStrengthValue(true) / 100)
@@ -68,7 +68,7 @@ diff --git a/UI_bc1/Mods/CP-EUI/LUA/CityBannerManager.lua b/UI_bc1/Mods/CP-EUI/L
  				end
  
  				instance.CityStrength:SetToolTipString(ttText)
-@@ -1320,11 +1331,16 @@ local function RefreshCityBannersNow()
+@@ -1306,11 +1317,16 @@ local function RefreshCityBannersNow()
  						-- UndeadDevel: include tributing information on City Strength element
  						if plot:IsVisible( g_activeTeamID ) then
  							--ttText = ttText .. ": [ICON_RANGE_STRENGTH] " .. math_floor(city:GetStrengthValue(true) / 100)
@@ -88,7 +88,7 @@ diff --git a/UI_bc1/Mods/CP-EUI/LUA/CityBannerManager.lua b/UI_bc1/Mods/CP-EUI/L
  							end
  						end
  
-@@ -1344,11 +1360,16 @@ local function RefreshCityBannersNow()
+@@ -1330,11 +1346,16 @@ local function RefreshCityBannersNow()
  
  					if plot:IsVisible( g_activeTeamID ) then
  						--ttText = ttText .. ": [ICON_RANGE_STRENGTH] " .. math_floor(city:GetStrengthValue(true) / 100)

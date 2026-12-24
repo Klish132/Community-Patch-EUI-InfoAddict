@@ -1,7 +1,27 @@
 diff --git a/UI_bc1/Mods/CP-EUI/LUA/CityStateDiploPopup.lua b/UI_bc1/Mods/CP-EUI/LUA/CityStateDiploPopup.lua
 --- a/UI_bc1/Mods/CP-EUI/LUA/CityStateDiploPopup.lua
 +++ b/UI_bc1/Mods/CP-EUI/LUA/CityStateDiploPopup.lua
-@@ -440,25 +440,50 @@ function OnDisplay()
+@@ -110,7 +110,6 @@
+ 	--CBP
+ 	Controls.MarriageButton:SetHide ( true )
+ 	Controls.BullyAnnexButton:SetHide (true)
+-	Controls.DenyInfluenceButton:SetHide (true)
+ 	--END
+ 	Controls.RevokePledgeButton:SetHide( true )
+ 	Controls.TakeButton:SetHide( true )
+@@ -137,11 +136,6 @@
+ 	Controls.GiveStack:CalculateSize()
+ 	Controls.GiveStack:ReprocessAnchoring()
+ 
+-	-- CSD
+-	Controls.GiveStackCSD:CalculateSize();
+-	Controls.GiveStackCSD:ReprocessAnchoring();
+-	-- END
+-
+ 	Controls.TakeStack:CalculateSize()
+ 	Controls.TakeStack:ReprocessAnchoring()
+ 
+@@ -440,25 +434,50 @@
  
  		-- Gifts
  		if m_lastAction == kiGreet then
@@ -67,3 +87,110 @@ diff --git a/UI_bc1/Mods/CP-EUI/LUA/CityStateDiploPopup.lua b/UI_bc1/Mods/CP-EUI
  			end
  			strText = strGiftString
  --			strText = L("TXT_KEY_CITY_STATE_MEETING", strShortDescKey, strGiftString, L("TXT_KEY_MINOR_SPEAK_AGAIN", strShortDescKey) )
+@@ -691,9 +710,6 @@
+ 	SetButtonSize(Controls.MarriageLabel, Controls.MarriageButton, Controls.MarriageAnim, Controls.MarriageButtonHL)
+ 	-- END
+ 	Controls.GiveStack:SetHide(true)
+-	-- CSD
+-	Controls.GiveStackCSD:SetHide(true);
+-	-- END
+ 	Controls.TakeStack:SetHide(true)
+ 	Controls.ButtonStack:SetHide(false)
+ 
+@@ -897,22 +913,12 @@
+ -- Open Give Submenu
+ ----------------------------------------------------------------
+ function OnGiveButtonClicked ()
+-	-- CSD LUA CHANGE FOR GIFTS
+-	local iGoldGiftLarge = GameDefines["MINOR_GOLD_GIFT_LARGE"];
+-	if (iGoldGiftLarge == 0) then
+-		Controls.GiveStackCSD:SetHide(false);
+-		Controls.GiveStack:SetHide(true);
+-		Controls.TakeStack:SetHide(true);
+-		Controls.ButtonStack:SetHide(true);
+-		PopulateGiftChoices();
+-	else
+-		Controls.GiveStackCSD:SetHide(true);
+-		Controls.GiveStack:SetHide(false);
+-		Controls.TakeStack:SetHide(true);
+-		Controls.ButtonStack:SetHide(true);
+-		PopulateGiftChoices();
+-	end
+-	-- END
++	-- CP-EUI: this layer has no CSD gift stack, so always open the normal gift menu.
++	-- The normal stack is the only definition of these controls and owns the callbacks.
++	Controls.GiveStack:SetHide(false)
++	Controls.TakeStack:SetHide(true)
++	Controls.ButtonStack:SetHide(true)
++	PopulateGiftChoices()
+ end
+ Controls.GiveButton:RegisterCallback( Mouse.eLClick, OnGiveButtonClicked )
+ 
+@@ -920,9 +926,6 @@
+ -- Open Take Submenu
+ ----------------------------------------------------------------
+ function OnTakeButtonClicked ()
+-	-- CSD
+-	Controls.GiveStackCSD:SetHide(true);
+-	-- END
+ 	Controls.GiveStack:SetHide(true)
+ 	Controls.TakeStack:SetHide(false)
+ 	Controls.ButtonStack:SetHide(true)
+@@ -1048,17 +1051,6 @@
+ 		SetButtonSize(Controls.TileImprovementGift, Controls.TileImprovementGiftButton, Controls.TileImprovementGiftAnim, Controls.TileImprovementGiftButtonHL)
+ 	end
+ 	
+-	--Controls.DenyInfluenceButton:SetHide(false);
+-	--Controls.DenyInfluenceAnim:SetHide(false);
+-	if (minorPlayer:IsQuestInfluenceDisabled(activePlayerID)) then
+-		Controls.DenyInfluenceLabel:SetText(Locale.Lookup("TXT_KEY_CITY_STATE_DISABLED_QUEST_INFLUENCE_YES"))
+-		Controls.DenyInfluenceButton:SetToolTipString(L("TXT_KEY_CITY_STATE_DISABLED_QUEST_INFLUENCE_YES_TT", minorPlayer:GetName()))
+-	else
+-		Controls.DenyInfluenceLabel:SetText(Locale.Lookup("TXT_KEY_CITY_STATE_DISABLED_QUEST_INFLUENCE_NO"))
+-		Controls.DenyInfluenceButton:SetToolTipString(L("TXT_KEY_CITY_STATE_DISABLED_QUEST_INFLUENCE_NO_TT", minorPlayer:GetName()))
+-	end
+-	SetButtonSize(Controls.DenyInfluenceLabel, Controls.DenyInfluenceButton, Controls.DenyInfluenceAnim, Controls.DenyInfluenceButtonHL)
+-
+ 	-- Tooltip info
+ 	local iFriendsAmount = GameDefines["FRIENDSHIP_THRESHOLD_FRIENDS"]
+ 	local iAlliesAmount = GameDefines["FRIENDSHIP_THRESHOLD_ALLIES"]
+@@ -1146,9 +1138,6 @@
+ -- Close Give Submenu
+ ----------------------------------------------------------------
+ function OnCloseGive()
+-	-- CSD
+-	Controls.GiveStackCSD:SetHide(true);
+-	-- END
+ 	Controls.GiveStack:SetHide(true)
+ 	Controls.TakeStack:SetHide(true)
+ 	Controls.ButtonStack:SetHide(false)
+@@ -1323,29 +1312,9 @@
+ Controls.BullyAnnexButton:RegisterCallback( Mouse.eLClick, OnBullyAnnexButtonClicked );
+ 
+ ----------------------------------------------------------------
+--- CBP: Deny Quest Influence
+-----------------------------------------------------------------
+-function OnNoQuestInfluenceButtonClicked()
+-	local minorPlayer = Players[g_minorCivID]
+-	local activePlayerID = Game.GetActivePlayer()
+-	
+-	if (minorPlayer:IsQuestInfluenceDisabled(activePlayerID)) then
+-		minorPlayer:SetQuestInfluenceDisabled(activePlayerID, false);
+-		OnCloseTake();
+-	else
+-		minorPlayer:SetQuestInfluenceDisabled(activePlayerID, true);
+-		OnCloseTake();
+-	end
+-end
+-Controls.DenyInfluenceButton:RegisterCallback( Mouse.eLClick, OnNoQuestInfluenceButtonClicked );
+-
+-----------------------------------------------------------------
+ -- Close Take Submenu
+ ----------------------------------------------------------------
+ function OnCloseTake()
+-	-- CSD
+-	Controls.GiveStackCSD:SetHide(true);
+-	-- END
+ 	Controls.GiveStack:SetHide(true)
+ 	Controls.TakeStack:SetHide(true)
+ 	Controls.ButtonStack:SetHide(false)

@@ -109,10 +109,12 @@ bump.
   ships under the same name, copied unchanged from `(1) Community Patch\Core Files\Overrides` into
   `Mods\CP-EUI`. The build stops when the two upstreams have a UI file name in common that the table
   does not mention, or when a listed file no longer collides.
-- `eui\patches.json` lists files that are patched, with the source root (`3a` or `uibc1`), the source
-  path, the destination (a `Mods/CP-EUI/...` path or an EUI skin path) and the patch file. The diffs
-  in `eui\patches` are ordinary unified diffs against the upstream file; they are committed so a
-  reviewer can read exactly what changed.
+- `eui\patches.json` lists files that are patched, with the source root (`3a`, `uibc1` or `cp` for
+  the Community Patch's `Core Files\Overrides` folder), the source path, the destination (a
+  `Mods/CP-EUI/...` path or an EUI skin path) and the patch file. A `cp` patch runs after
+  `eui\cp-overrides.json` copies the Community Patch file, so the patch is a visible diff against
+  that upstream file. The diffs in `eui\patches` are ordinary unified diffs against the upstream
+  file; they are committed so a reviewer can read exactly what changed.
 
 ## Working on the layer (capture mode)
 
@@ -142,8 +144,9 @@ in the captured folder: those files always come from upstream. To change one, ei
 
 ## Updating to a new Community Patch or EUI release
 
-1. Update the fork to the new release and check that `UI_bc1`, `(3a)` and `(1) Community Patch`
-   changed as expected.
+1. Update the fork to the new release tag, not the latest `master` commit. The official modpack is
+   built from the release tag. A later `master` can need interface files or database tables that
+   the modpack does not have. Check that `UI_bc1`, `(3a)` and `(1) Community Patch` changed as expected.
 2. Run the build. If a patch no longer applies, the message names the file and the line where the
    context stopped matching. Open the patch and the upstream file, move the hunk to the new context,
    and run the build again. Keep the change itself the same, or rewrite the patch deliberately.
@@ -184,14 +187,28 @@ in the captured folder: those files always come from upstream. To change one, ei
   (which renders a raw text key), so hiding or replacing them needs an explicit check. Every such
   screen is patched in `eui/patches`; never edit the built copy. Check this when a new `(3a)`
   release changes those files.
+- **City-State gift menu.** The `(3a)` popup declares the Unit Gift, Tile Improvement and Back
+  buttons twice: once in the normal gift stack and once in the CSD stack. The game binds each
+  repeated control ID to the hidden CSD copy, so in a Community Patch only game the normal stack
+  opens with unlabeled and dead buttons. `citystatediplopopup-csd-stack` removes the CSD stack
+  and the Lua patch removes its branch and the CSD-only Deny Influence code. The normal stack is
+  then the only owner of those IDs. Keep the stack removed when `(3a)` or the Community Patch
+  updates those files.
+- **Happiness tooltip.** The Community Patch only top-panel tooltip is the Community Patch
+  breakdown. Its luxury rows show the available count, icon and name (`1 [Incense icon] Incense`)
+  instead of the Community Patch per-resource happiness text, as old EUI did. The per-luxury
+  counts do not change the totals or the other rows.
 - **Improvement tooltips.** The `(3a)` compatibility library is a trimmed copy of EUI's tooltip
   library and does not define EUI's improvement tooltip, and the Community Patch's
   `GetHelpTextForImprovement` only prints the improvement's pre-written `Help` text, which the base
   game and the Community Patch leave empty for all but a few improvements. The
-  `tooltip-frontend-guard` patch restores EUI's tooltip implementation and the
-  `techtree-improvement-tooltip` patch makes the tech tree buttons use it, so an improvement icon
-  shows resources, valid terrain, required technology and technology, policy and belief yield
-  changes. A tooltip that is again only a name and dashes means one of those patches is gone.
+  `tooltip-frontend-guard` patch restores EUI's tooltip implementation. The
+  `techtree-improvement-tooltip` patch makes the tech tree buttons use it, and the
+  `techbutton-improvement-tooltip` patch makes the Community Patch's shared `TechButtonInclude`
+  prefer EUI's tooltip too. The tech tree and the top-left research panel both build their
+  improvement buttons through that include, so an improvement icon in either place shows
+  resources, valid terrain, required technology and technology, policy and belief yield changes.
+  A tooltip that is again only a name and dashes means one of those patches is gone.
 - **Text loading.** This game build does not load text from a hand-made DLC package: `<TextData>` entries, a `<Gameplay><GameData>` file and an `Override` folder are ignored, and a mod that lives inside a DLC does not run its database actions either. Probed on build 1.0.3.279 and confirmed by the working reference installer `Alpakinator/civ5vp-installer`. The one text channel the game reads in single player and multiplayer is `Documents\My Games\Sid Meier's Civilization 5\Text\`, so every string this project adds is merged into `Text\CP-EUI-InfoAddict_Text.xml` instead. If a screen shows a raw `TXT_KEY_` name, that file is missing or the game cache was not cleared after it changed.
 - **Empty text rows abort the file.** The game's text loader stops the whole file at a row whose `<Text>` is empty (`Language_en_US.Text may not be NULL`), silently dropping every later string. `TextStep` therefore skips strings that are empty after trimming and de-duplicates tags case-insensitively. The build's check that every key a screen looks up is present catches the class, but when adding a text source, verify no empty values sneak in.
 - **Package priorities.** `EUI_2.Civ5Pkg` is patched from priority 250 to 350. The community
@@ -206,7 +223,7 @@ in the captured folder: those files always come from upstream. To change one, ei
 - **Mod identifiers.** The CP-EUI mod and the InfoAddict text mod keep their IDs between releases, the
   same way the packages do. `CP-EUI.modinfo` also declares a dependency on `(1) Community Patch`, so
   the layer stays off when the Community Patch is not installed.
-- **Game build.** Community Patch 5.5's executable hooks are tested on game build 1.0.3.279 with
+- **Game build.** Community Patch 5.5.1's executable hooks are tested on game build 1.0.3.279 with
   DirectX 11. A Steam update can invalidate them until the Community Patch ships an update.
 - **Cache.** After installing or replacing the DLC folders, delete the `cache` folder in the user's
   Documents folder, or the game may keep the previous interface. For multiplayer, delete it before

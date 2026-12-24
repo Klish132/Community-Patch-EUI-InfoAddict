@@ -6,8 +6,8 @@
     "next to this file. The build applies the diff without fuzz, so if the upstream file changes in",
     "a way that touches these lines, the build stops and names the line it could not match instead",
     "of silently shipping a half-merged screen.",
-    "Source '3a' means (3a) VP - EUI Compatibility Files in this repository, 'uibc1' means UI_bc1.",
-    "Files copied unchanged are listed in merge.json.",
+    "Source '3a' means (3a) VP - EUI Compatibility Files in this repository, 'uibc1' means UI_bc1,",
+    "'cp' means (1) Community Patch/Core Files/Overrides. Files copied unchanged are listed in merge.json.",
     "Destinations under Mods/CP-EUI are the CP-EUI mod inside the EUI package, which the game loads",
     "after DLC user interface. Destinations without that prefix patch the EUI skin files directly.",
     "A file has one entry: the build reads the upstream file for every entry, so a second patch for",
@@ -77,7 +77,15 @@
       "path": "LUA/CityStateDiploPopup.lua",
       "dest": "Mods/CP-EUI/LUA/CityStateDiploPopup.lua",
       "patch": "citystatediplopopup-cp-compat.patch",
-      "comment": "The Vox Populi greeting reads a gift suffix from the popup and names a TXT_KEY_MINOR_CIV_CONTACT_BONUS_ key from it. A Community Patch only game leaves the suffix empty (its first-contact gifts are the conventional Gold and Faith), so the greeting would show a raw text key; this keeps the Vox Populi gift text for that mode and uses the conventional gift text otherwise."
+      "comment": "The Vox Populi greeting reads a gift suffix from the popup and names a TXT_KEY_MINOR_CIV_CONTACT_BONUS_ key from it. A Community Patch only game leaves the suffix empty (its first-contact gifts are the conventional Gold and Faith), so the greeting would show a raw text key; this keeps the Vox Populi gift text for that mode and uses the conventional gift text otherwise. This patch also removes the CSD branch and the CSD-only Deny Influence code from the popup: citystatediplopopup-csd-stack.patch removes the matching XML stack."
+    },
+    {
+      "id": "citystatediplopopup-csd-stack",
+      "source": "3a",
+      "path": "LUA/CityStateDiploPopup.xml",
+      "dest": "Mods/CP-EUI/LUA/CityStateDiploPopup.xml",
+      "patch": "citystatediplopopup-csd-stack.patch",
+      "comment": "Removes the CSD-only gift stack. Its UnitGiftButton, TileImprovementGiftButton, ExitGiveButton and DenyInfluenceButton repeat control IDs that the normal GiveStack also defines. A Community Patch only game opens the normal stack (MINOR_GOLD_GIFT_LARGE is 1000, not 0), but Controls binds each repeated ID to the later, hidden CSD copy, so the visible Unit Gift, Tile Improvement and Back buttons have no callbacks and the Unit Gift label never gets its text. With this stack gone, the normal buttons are the only definitions and receive them."
     },
     {
       "id": "techtree-improvement-tooltip",
@@ -86,6 +94,14 @@
       "dest": "Mods/CP-EUI/ImprovedTechTree/TechTree.lua",
       "patch": "techtree-improvement-tooltip.patch",
       "comment": "Community Patch only tech tree: the Community Patch improvement tooltip only prints the database's pre-written Help text, and a Community Patch only game has that text for almost no improvement, so the improvement buttons showed a name and a separator and nothing else. Use the EUI improvement tooltip that the tooltip-frontend-guard patch restores (yields, resources, valid terrain, tech, policy and belief changes)."
+    },
+    {
+      "id": "techbutton-improvement-tooltip",
+      "source": "cp",
+      "path": "Includes/TechButtonInclude.lua",
+      "dest": "Mods/CP-EUI/LUA/TechButtonInclude.lua",
+      "patch": "techbutton-improvement-tooltip.patch",
+      "comment": "Community Patch only top-left research panel: the Community Patch TechPanel builds its improvement unlock buttons through this shared TechButtonInclude and asks the Community Patch GetHelpTextForImprovement for their tooltips. That getter only prints the database Help text, which is empty for almost every improvement without Vox Populi. Prefer the EUI improvement tooltip that tooltip-frontend-guard restores, with the Community Patch getter as the fallback. The include is used by both the top-left panel and the tech tree, so both screens show the full tooltip."
     },
     {
       "id": "eui-option-labels",

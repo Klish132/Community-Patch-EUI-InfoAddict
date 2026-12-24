@@ -26,11 +26,14 @@ game.
 - [ ] Specialist tooltips show the city's modified specialist yields.
 - [ ] War tooltips show no War Weariness row.
 - [ ] Unit supply tooltips use the Community Patch text, not the Vox Populi "Military Supply" breakdown.
+- [ ] Hovering the top-panel happiness number shows one line per contributing luxury with its available count, icon and name, in the form `1 [Incense icon] Incense`. The totals and the other rows are unchanged, and the count is green when positive, warning red when negative, and plain `0` when zero.
 - [ ] A city banner's strength tooltip has no Range or Indirect Fire rows.
 - [ ] Meeting a new City-State shows a readable Gold/Faith gift sentence, not a raw TXT_KEY_ name.
+- [ ] In a City-State's Give submenu, the Unit Gift row shows its label, the Tile Improvement button shows its label and works when the game allows it, Back returns to the main menu, and the three gold gifts still work.
 - [ ] Once the player has a spy, the espionage button appears in the diplomacy corner.
 - [ ] The tech tree opens, and each technology shows the icons of the units, buildings and effects it unlocks.
 - [ ] Hovering an improvement icon in the tech tree (Camp under Trapping, Plantation under Calendar) shows its resources, valid terrain, required technology and any technology or policy yield changes, not only the name and a separator.
+- [ ] Hovering an improvement icon in the top-left research progress panel (Camp under Trapping, Plantation under Calendar) shows the same full EUI tooltip, not only the name and a separator.
 - [ ] Opening the trade screen with another leader works: no error dialog about map trading, and no World Map entry in the trade list.
 - [ ] The Worker Planner button exists and its entries show the `DC45_WorkerPlanner` icon.
 - [ ] The **InfoAddict** button exists with its own icon, and opening it shows the historical graphs screen with readable text.
@@ -55,7 +58,7 @@ Multiplayer runs the Community Patch from the community "Community Patch Only" m
 
 On both machines:
 
-1. Install the Community Patch Only 5.5 modpack, `UI_bc1` and `InfoAddict` as [the install guide](install.md) says, and delete the `cache` folder.
+1. Install the Community Patch Only 5.5.1 modpack, `UI_bc1` and `InfoAddict` as [the install guide](install.md) says, and delete the `cache` folder.
 2. Start the game and choose `Multiplayer` from the main menu. Do not open `MODS`.
 
 Then:

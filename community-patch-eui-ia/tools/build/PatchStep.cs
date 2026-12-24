@@ -67,7 +67,8 @@ internal static class PatchStep
         {
             "3a" => context.Compat3aSourceRoot,
             "uibc1" => context.UiBc1SourceRoot,
-            _ => throw new BuildException($"Patch '{spec.Id}' has an unknown source '{spec.Source}' (expected 3a or uibc1)."),
+            "cp" => context.CpOverridesSourceRoot,
+            _ => throw new BuildException($"Patch '{spec.Id}' has an unknown source '{spec.Source}' (expected 3a, uibc1 or cp)."),
         };
 
         return TextFile.RequireFile(

@@ -349,6 +349,7 @@ internal static class Checks
             new Marker("Mods/CP-EUI/LUA/DiploCorner.lua", "GetNumSpies() > 0", "espionage button check includes ordinary spies"),
             new Marker("Mods/CP-EUI/LUA/DiploCorner.lua", "if Game.IsCustomModOption(\"BALANCE_SPY_POINTS\") then", "spy-point tooltip is Vox Populi only"),
             new Marker("Mods/CP-EUI/ImprovedTopPanel/TopPanel.lua", "CPEUI_HappinessText", "CP-only happiness display"),
+            new Marker("Mods/CP-EUI/ImprovedTopPanel/TopPanel.lua", "show the count and name of each luxury that gives happiness", "CP-only happiness tooltip lists luxury counts and names"),
             new Marker("Mods/CP-EUI/ImprovedTopPanel/TopPanel.lua", "BALANCE_VP", "Vox Populi / CP switch"),
             new Marker("Mods/CP-EUI/ImprovedTopPanel/TopPanel.lua", "TXT_KEY_UNIT_SUPPLY_REACHED_TOOLTIP", "Community Patch supply tooltip"),
             new Marker("Mods/CP-EUI/ImprovedTopPanel/TopPanel.lua", "if not CPEUI_IS_VP then", "CP-only branches in the top panel"),
@@ -373,6 +374,7 @@ internal static class Checks
             new Marker("Mods/CP-EUI/LUA/EUI_tooltip_library.lua", "pcall( UI.GetScratchDeal )", "front-end guard for the scratch deal"),
             new Marker("Mods/CP-EUI/LUA/InfoTooltipInclude.lua", "GetBorderGrowthTooltip", "Community Patch tooltip functions the city view calls"),
             new Marker("Mods/CP-EUI/LUA/TechButtonInclude.lua", "AddSmallButtonsToTechButton", "Community Patch tech button code the tech tree calls"),
+            new Marker("Mods/CP-EUI/LUA/TechButtonInclude.lua", "EUI.GetHelpTextForImprovement", "top-left research panel and tech tree improvement buttons use EUI's full tooltip"),
             new Marker("Mods/CP-EUI/ImprovedTechTree/TechTree.lua", "EUI.GetHelpTextForImprovement", "tech tree improvement buttons use EUI's full tooltip"),
             new Marker("Mods/CP-EUI/ImprovedTechTree/TechTree.lua", "the Community Patch improvement tooltip only shows the pre-written Help text", "improvement tooltip rationale"),
             new Marker("Mods/CP-EUI/LUA/TradeLogic.lua", "MOD_BALANCE_VP", "Community Patch trade screen with the Community Patch only map trading guard"),
@@ -408,6 +410,22 @@ internal static class Checks
             if (File.ReadAllText(file).Contains("RevealStartingArea", StringComparison.Ordinal))
             {
                 problems.Add($"{Relative(context, file)} still mentions the removed settler vision code.");
+            }
+        }
+
+        var removed = new[]
+        {
+            new Marker("Mods/CP-EUI/LUA/CityStateDiploPopup.lua", "GiveStackCSD", "the removed CSD gift stack"),
+            new Marker("Mods/CP-EUI/LUA/CityStateDiploPopup.lua", "DenyInfluenceButton", "the removed CSD-only Deny Influence button"),
+            new Marker("Mods/CP-EUI/LUA/CityStateDiploPopup.xml", "GiveStackCSD", "the removed CSD gift stack"),
+        };
+
+        foreach (var marker in removed)
+        {
+            var path = Path.Combine(context.EuiDlcRoot, marker.File.Replace('/', Path.DirectorySeparatorChar));
+            if (File.Exists(path) && File.ReadAllText(path).Contains(marker.Text, StringComparison.Ordinal))
+            {
+                problems.Add($"{marker.File} still contains '{marker.Text}' ({marker.Description}). The CSD stack repeats the normal gift menu control IDs, so it must stay removed.");
             }
         }
     }
