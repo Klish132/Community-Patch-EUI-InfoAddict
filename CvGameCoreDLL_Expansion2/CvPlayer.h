@@ -287,6 +287,7 @@ public:
 	int GetNumUnitPromotions(PromotionTypes ePromotion);
 	int GetNumUnitsInProduction(DomainTypes eDomain, bool bMilitaryOnly);
 	void UpdateDangerPlots();
+	void UpdateDangerPlotsIfDirty();
 	void SetDangerPlotsDirty();
 
 	bool isHuman(IsHumanReason eIsHumanReason = OTHER_ISHUMAN_REASON) const;
@@ -398,6 +399,7 @@ public:
 	void disband(CvCity* pCity);
 
 	bool canReceiveGoody(CvPlot* pPlot, GoodyTypes eGoody, CvUnit* pUnit);
+	bool IsGoodyTechAllowed(TechTypes eTech);
 	void receiveGoody(CvPlot* pPlot, GoodyTypes eGoody, CvUnit* pUnit);
 	void doGoody(CvPlot* pPlot, CvUnit* pUnit);
 

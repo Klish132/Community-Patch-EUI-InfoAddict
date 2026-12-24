@@ -10,6 +10,8 @@
 *.lua		eol=crlf
 *.xml		eol=crlf
 *.sql		eol=crlf
+*.sh		eol=lf
+commit_id_archive.txt	export-subst
 
 #InfoAddict files are verified against the md5 list in its modinfo, so keep their exact bytes
 community-patch-eui-ia/infoaddict/**	-text
